@@ -1,48 +1,115 @@
-{% load static %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "estoque/base.html" %}
 
-    <title>StockFlow | Produtos</title>
+{% block title %}StockFlow | Produtos{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
-</head>
+{% block page_heading %}Gerenciamento de Produtos{% endblock %}
 
-<body>
+{% block content %}
 
-    <header>
-        <h1>StockFlow</h1>
-        <p>Gerenciamento de produtos</p>
-    </header>
+<section class="products-intro">
+    <div>
+        <h1>Produtos cadastrados</h1>
+        <p>Consulte, pesquise e gerencie os produtos do estoque.</p>
+    </div>
 
-    <nav class="menu">
-        <a href="/">Início</a>
-        <a href="/produtos/">Produtos</a>
-        <a href="/categorias/">Categorias</a>
-        <a href="/fornecedores/">Fornecedores</a>
-        <a href="/admin/">Administração</a>
-    </nav>
+    <a href="{% url 'cadastrar_produto' %}" class="botao">
+        + Cadastrar produto
+    </a>
+</section>
 
-    <main>
-        <h2>Lista de Produtos</h2>
-        <a href="{% url 'cadastrar_produto' %}" class="botao">
-    + Cadastrar produto
-        </a>
+<section class="products-panel">
 
-        {% if produtos %}
+    <div class="products-panel-header">
+        <div>
+            <h2>Lista de produtos</h2>
+            <p>{{ total_produtos }} produto(s) encontrado(s)</p>
+        </div>
+    </div>
 
-            <table>
+    <form method="get" class="products-filters">
+
+        <div class="filter-field filter-search">
+            <label for="busca">Pesquisar produto</label>
+            <input
+                type="text"
+                id="busca"
+                name="busca"
+                placeholder="Nome ou SKU..."
+                value="{{ busca }}"
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="categoria">Categoria</label>
+            <select name="categoria" id="categoria">
+                <option value="">Todas</option>
+
+                {% for categoria in categorias %}
+                    <option
+                        value="{{ categoria.id }}"
+                        {% if categoria_selecionada == categoria.id|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ categoria.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="fornecedor">Fornecedor</label>
+            <select name="fornecedor" id="fornecedor">
+                <option value="">Todos</option>
+
+                {% for fornecedor in fornecedores %}
+                    <option
+                        value="{{ fornecedor.id }}"
+                        {% if fornecedor_selecionado == fornecedor.id|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ fornecedor.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="estoque">Situação do estoque</label>
+            <select name="estoque" id="estoque">
+                <option value="">Todas</option>
+                <option value="baixo" {% if estoque_selecionado == "baixo" %}selected{% endif %}>
+                    Estoque baixo
+                </option>
+                <option value="normal" {% if estoque_selecionado == "normal" %}selected{% endif %}>
+                    Estoque normal
+                </option>
+                <option value="zerado" {% if estoque_selecionado == "zerado" %}selected{% endif %}>
+                    Sem estoque
+                </option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="botao">Filtrar</button>
+            <a href="{% url 'listar_produtos' %}" class="btn-secondary">
+                Limpar
+            </a>
+        </div>
+
+    </form>
+
+    {% if produtos %}
+
+        <div class="products-table-wrapper">
+            <table class="products-table">
                 <thead>
                     <tr>
-                        <th>Nome</th>
+                        <th>Produto</th>
                         <th>SKU</th>
                         <th>Preço</th>
                         <th>Quantidade</th>
                         <th>Categoria</th>
                         <th>Fornecedor</th>
+                        <th>Situação</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
@@ -50,41 +117,110 @@
                 <tbody>
                     {% for produto in produtos %}
                         <tr>
-                            <td>{{ produto.nome }}</td>
-                            <td>{{ produto.sku }}</td>
-                            <td>R$ {{ produto.preco }}</td>
-                            <td>{{ produto.quantidade_estoque }}</td>
-                            <td>{{ produto.categoria }}</td>
-                            <td>{{ produto.fornecedor }}</td>
                             <td>
-                            <a href="{% url 'editar_produto' produto.pk %}" class="botao">
-                                Editar
-                            </a>
-                            <form method="post" action="{% url 'excluir_produto' produto.pk %}">
+                                <strong class="product-name">
+                                    {{ produto.nome }}
+                                </strong>
+                            </td>
 
-    {% csrf_token %}
+                            <td>
+                                <span class="product-sku">{{ produto.sku }}</span>
+                            </td>
 
-    <button
-        type="submit"
-        onclick="return confirm('Tem certeza que deseja excluir este produto?')"
-    >
-        Excluir
-    </button>
+                            <td>R$ {{ produto.preco|floatformat:2 }}</td>
 
-</form>
-                        </td>
+                            <td>{{ produto.quantidade_estoque }}</td>
+
+                            <td>{{ produto.categoria.nome }}</td>
+
+                            <td>{{ produto.fornecedor.nome }}</td>
+
+                            <td>
+                                {% if produto.quantidade_estoque == 0 %}
+                                    <span class="stock-badge stock-danger">
+                                        Sem estoque
+                                    </span>
+                                {% elif produto.estoque_baixo %}
+                                    <span class="stock-badge stock-warning">
+                                        Estoque baixo
+                                    </span>
+                                {% else %}
+                                    <span class="stock-badge stock-normal">
+                                        Normal
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="product-actions">
+                                    <a
+                                        href="{% url 'editar_produto' produto.pk %}"
+                                        class="btn-action btn-edit"
+                                    >
+                                        Editar
+                                    </a>
+
+                                    <form
+                                        method="post"
+                                        action="{% url 'excluir_produto' produto.pk %}"
+                                        onsubmit="return confirm('Tem certeza que deseja excluir este produto?')"
+                                    >
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-action btn-delete">
+                                            Excluir
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
 
-        {% else %}
+        {% if produtos.has_other_pages %}
+            <nav class="products-pagination" aria-label="Paginação">
 
-            <p>Nenhum produto cadastrado.</p>
+                {% if produtos.has_previous %}
+                    <a href="?{% if filtros_query %}{{ filtros_query }}&{% endif %}page={{ produtos.previous_page_number }}">
+                        Anterior
+                    </a>
+                {% else %}
+                    <span class="pagination-disabled">Anterior</span>
+                {% endif %}
 
+                <span class="pagination-info">
+                    Página {{ produtos.number }} de {{ produtos.paginator.num_pages }}
+                </span>
+
+                {% if produtos.has_next %}
+                    <a href="?{% if filtros_query %}{{ filtros_query }}&{% endif %}page={{ produtos.next_page_number }}">
+                        Próxima
+                    </a>
+                {% else %}
+                    <span class="pagination-disabled">Próxima</span>
+                {% endif %}
+
+            </nav>
         {% endif %}
 
-    </main>
+    {% else %}
 
-</body>
-</html>
+        <div class="products-empty">
+            <span>▦</span>
+            <h3>Nenhum produto encontrado</h3>
+            <p>
+                Não encontramos produtos com os critérios informados.
+                Experimente alterar os filtros ou cadastrar um novo produto.
+            </p>
+
+            <a href="{% url 'listar_produtos' %}" class="btn-secondary">
+                Limpar filtros
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

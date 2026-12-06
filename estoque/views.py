@@ -1,10 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import IntegrityError, transaction
+from django.db.models import F, Q
+from django.db.models.deletion import ProtectedError
+from django.core.paginator import Paginator
+
 from .models import Produto, Categoria, Fornecedor
 from .forms_produtos import ProdutoForm
-from django.db.models.deletion import ProtectedError
-from django.db.models import F
-
 
 def inicio(request):
     produtos_total = Produto.objects.count()
@@ -28,13 +29,71 @@ def inicio(request):
 
     return render(request, "estoque/inicio.html", contexto)
 
+
 def listar_produtos(request):
-    produtos = Produto.objects.all()
+    busca = request.GET.get("busca", "").strip()
+    categoria_id = request.GET.get("categoria", "")
+    fornecedor_id = request.GET.get("fornecedor", "")
+    estoque = request.GET.get("estoque", "")
+
+    produtos = (
+        Produto.objects
+        .select_related("categoria", "fornecedor")
+        .all()
+    )
+
+    # Pesquisa por nome ou SKU
+    if busca:
+        produtos = produtos.filter(
+            Q(nome__icontains=busca) |
+            Q(sku__icontains=busca)
+        )
+
+    # Filtro por categoria
+    if categoria_id:
+        produtos = produtos.filter(categoria_id=categoria_id)
+
+    # Filtro por fornecedor
+    if fornecedor_id:
+        produtos = produtos.filter(fornecedor_id=fornecedor_id)
+
+    # Filtro por situação do estoque
+    if estoque == "baixo":
+        produtos = produtos.filter(
+            quantidade_estoque__lte=F("estoque_minimo")
+        )
+    elif estoque == "normal":
+        produtos = produtos.filter(
+            quantidade_estoque__gt=F("estoque_minimo")
+        )
+    elif estoque == "zerado":
+        produtos = produtos.filter(quantidade_estoque=0)
+
+    # Paginação: 10 produtos por página
+    paginador = Paginator(produtos, 10)
+    pagina = paginador.get_page(request.GET.get("page"))
+
+    # Preserva os filtros ao navegar entre páginas
+    parametros = request.GET.copy()
+    parametros.pop("page", None)
+    filtros_query = parametros.urlencode()
+
+    contexto = {
+        "produtos": pagina,
+        "categorias": Categoria.objects.all(),
+        "fornecedores": Fornecedor.objects.all(),
+        "busca": busca,
+        "categoria_selecionada": categoria_id,
+        "fornecedor_selecionado": fornecedor_id,
+        "estoque_selecionado": estoque,
+        "filtros_query": filtros_query,
+        "total_produtos": paginador.count,
+    }
 
     return render(
         request,
         "estoque/produtos.html",
-        {"produtos": produtos}
+        contexto
     )
 
 def listar_categorias(request):
