@@ -1,197 +1,772 @@
+
+/* ========================================
+   STOCKFLOW — DESIGN SYSTEM
+   ======================================== */
+
+/* 1. Variáveis globais */
+
+:root {
+    --color-background: #10151f;
+    --color-sidebar: #171f2d;
+    --color-surface: #1b2636;
+    --color-surface-hover: #243247;
+    --color-border: #30394a;
+
+    --color-primary: #3b82f6;
+    --color-primary-hover: #2563eb;
+
+    --color-success: #22c55e;
+    --color-warning: #f59e0b;
+    --color-danger: #ef4444;
+
+    --color-text: #f8fafc;
+    --color-text-secondary: #94a3b8;
+    --color-text-muted: #64748b;
+
+    --radius-small: 6px;
+    --radius-medium: 10px;
+    --radius-large: 14px;
+
+    --sidebar-width: 250px;
+
+    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* 2. Reset e configurações gerais */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f1f5f9;
-    color: #1e293b;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    line-height: 1.5;
 }
 
-header {
-    background-color: #0f172a;
-    color: white;
-    padding: 24px 8%;
-}
-
-header h1 {
-    font-size: 28px;
-    margin-bottom: 6px;
-}
-
-header p {
-    color: #cbd5e1;
-}
-
-main {
-    max-width: 900px;
-    margin: 60px auto;
-    padding: 40px;
-    background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-}
-
-main h2 {
-    font-size: 28px;
-    margin-bottom: 16px;
-}
-
-main p {
-    color: #64748b;
-    line-height: 1.6;
-    margin-bottom: 24px;
-}
-
-nav a {
-    display: inline-block;
-    background-color: #2563eb;
-    color: white;
-    padding: 12px 20px;
-    border-radius: 6px;
+a {
+    color: inherit;
     text-decoration: none;
 }
 
-nav a:hover {
-    background-color: #1d4ed8;
+button,
+input,
+textarea,
+select {
+    font: inherit;
 }
 
-@media (max-width: 600px) {
-    main {
-        margin: 24px 16px;
-        padding: 24px;
-    }
-
-    main h2 {
-        font-size: 23px;
-    }
+button {
+    cursor: pointer;
 }
 
-.menu {
-    background-color: #1e293b;
-    padding: 15px 8%;
+/* ========================================
+   3. ESTRUTURA PRINCIPAL
+   ======================================== */
+
+.app-shell {
     display: flex;
-    gap: 25px;
-    flex-wrap: wrap;
+    min-height: 100vh;
 }
 
-.menu a {
+/* Sidebar */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+
+    width: var(--sidebar-width);
+    height: 100vh;
+    padding: 28px 18px;
+
+    background-color: var(--color-sidebar);
+    border-right: 1px solid var(--color-border);
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 32px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.brand-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 12px;
+    background-color: var(--color-primary);
+
     color: white;
-    text-decoration: none;
+    font-size: 23px;
     font-weight: bold;
 }
 
-.menu a:hover {
+.sidebar-brand h1 {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.sidebar-brand span {
+    display: block;
+    margin-top: 3px;
+    color: var(--color-text-muted);
+    font-size: 9px;
+    letter-spacing: 1.2px;
+}
+
+.sidebar-section {
+    margin-top: 35px;
+}
+
+.sidebar-label {
+    display: block;
+    padding: 0 10px;
+    margin-bottom: 14px;
+
+    color: var(--color-text-muted);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.2px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar-nav a,
+.sidebar-bottom a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 12px;
+    border-radius: var(--radius-medium);
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: 0.2s ease;
+}
+
+.sidebar-nav a:hover,
+.sidebar-bottom a:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.sidebar-nav a.active {
+    background-color: rgba(59, 130, 246, 0.15);
     color: #60a5fa;
 }
 
-/* Tabela de produtos */
+.nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-table {
+    width: 22px;
+    font-size: 19px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-border);
+}
+
+/* Área principal */
+
+.app-main {
+    display: flex;
+    flex-direction: column;
+
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    min-height: 105px;
+    padding: 24px 38px;
+
+    background-color: var(--color-sidebar);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.header-context {
+    display: block;
+    margin-bottom: 6px;
+
+    color: var(--color-text-muted);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.2px;
+}
+
+.app-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-success);
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+}
+
+.content-area {
+    flex: 1;
     width: 100%;
-    border-collapse: collapse;
-    margin-top: 25px;
-    background-color: white;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 38px;
 }
 
-thead {
-    background-color: #1e293b;
+.app-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 20px 38px;
+    border-top: 1px solid var(--color-border);
+
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+/* ========================================
+   4. COMPONENTES
+   ======================================== */
+
+/* Títulos */
+
+.content-area h1,
+.content-area h2,
+.content-area h3 {
+    color: var(--color-text);
+}
+
+.content-area h1,
+.content-area h2 {
+    margin-bottom: 20px;
+}
+
+/* Painéis e cards */
+
+.card,
+.panel {
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+
+}
+
+.card p,
+.panel p {
+    color: var(--color-text-secondary);
+}
+
+/* Botões */
+
+.botao,
+button,
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 40px;
+    padding: 10px 16px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+
+    background-color: var(--color-primary);
     color: white;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
 }
 
-th, td {
-    padding: 14px;
+.botao-forms {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+
+    min-height: 40px;
+    padding: 10px 16px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+
+    background-color: var(--color-primary);
+    color: white;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.buttons-forms {
+    display: flex;
+    flex-direction: column;
+    align-self: end;
+
+}
+
+.botao:hover,
+button:hover,
+.btn:hover {
+    background-color: var(--color-primary-hover);
+    transform: translateY(-1px);
+}
+
+/* Botão de exclusão */
+
+form[action*="/excluir/"] button {
+    background-color: var(--color-danger);
+}
+
+form[action*="/excluir/"] button:hover {
+    background-color: #dc2626;
+}
+/* Formulários */
+
+.content-area form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.content-area form label {
+    margin-top: 8px;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.content-area input,
+.content-area textarea,
+.content-area select {
+    width: 100%;
+    min-height: 42px;
+    padding: 11px 13px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+
+    outline: none;
+    background-color: #131c29;
+    color: var(--color-text);
+
+    font-size: 13px;
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.content-area textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.content-area input:focus,
+.content-area textarea:focus,
+.content-area select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.content-area input::placeholder,
+.content-area textarea::placeholder {
+    color: var(--color-text-muted);
+}
+
+.content-area form button {
+    align-self: flex-start;
+    margin-top: 12px;
+}
+
+/* Tabelas */
+
+.content-area table {
+    width: 100%;
+    margin-top: 22px;
+
+    border-collapse: collapse;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+
+    background-color: var(--color-surface);
+}
+
+.content-area thead {
+    background-color: #202c3d;
+    color: var(--color-text-secondary);
+}
+
+.content-area th,
+.content-area td {
+    padding: 15px;
+    border-bottom: 1px solid var(--color-border);
     text-align: left;
-    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
 }
 
-tbody tr:hover {
-    background-color: #f1f5f9;
+.content-area th {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
 }
 
-th {
-    font-size: 14px;
+.content-area td {
+    color: var(--color-text-secondary);
 }
 
-td {
-    font-size: 14px;
+.content-area tbody tr {
+    transition: background-color 0.2s ease;
 }
 
-@media (max-width: 700px) {
-    main {
-        overflow-x: auto;
-    }
-
-    table {
-        min-width: 650px;
-    }
+.content-area tbody tr:hover {
+    background-color: var(--color-surface-hover);
 }
 
-form {
+.content-area tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Formulários dentro de tabelas */
+
+.content-area td form {
+    display: inline-flex;
+    flex-direction: row;
+    margin: 0;
+}
+
+.content-area td .botao,
+.content-area td button {
+    min-height: 34px;
+    margin: 0;
+    padding: 7px 11px;
+    font-size: 11px;
+}
+
+/* Mensagens */
+
+.mensagem-erro {
+    margin: 15px 0;
+    padding: 13px 16px;
+
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-small);
+
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+}
+
+.mensagem-sucesso {
+    margin: 15px 0;
+    padding: 13px 16px;
+
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: var(--radius-small);
+
+    background-color: rgba(34, 197, 94, 0.1);
+    color: #86efac;
+}
+
+/* ========================================
+   5. COMPATIBILIDADE COM TEMPLATES ANTIGOS
+   ======================================== */
+
+body:not(.app-shell) {
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+
+body:not(.app-shell) > header {
+    padding: 24px 8%;
+    background-color: var(--color-sidebar);
+    color: var(--color-text);
+}
+
+body:not(.app-shell) > header h1 {
+    margin-bottom: 6px;
+    font-size: 26px;
+}
+
+body:not(.app-shell) > header p {
+    color: var(--color-text-secondary);
+}
+
+body:not(.app-shell) > .menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding: 15px 8%;
+    background-color: var(--color-surface);
+}
+
+body:not(.app-shell) > .menu a {
+    padding: 9px 13px;
+    border-radius: var(--radius-small);
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+body:not(.app-shell) > .menu a:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+body:not(.app-shell) > main {
+    width: calc(100% - 48px);
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 30px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+body:not(.app-shell) > main p {
+    margin-bottom: 18px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+body:not(.app-shell) form {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-form label {
-    font-weight: bold;
+body:not(.app-shell) form label {
     margin-top: 8px;
+    color: var(--color-text-secondary);
+    font-weight: 600;
 }
 
-form input,
-form textarea,
-form select {
+body:not(.app-shell) form input,
+body:not(.app-shell) form textarea,
+body:not(.app-shell) form select {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
+    padding: 11px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+
+    background-color: #131c29;
+    color: var(--color-text);
 }
 
-form textarea {
-    min-height: 100px;
-    resize: vertical;
+body:not(.app-shell) form button {
+    align-self: flex-start;
+    margin-top: 12px;
 }
 
-form button {
-    margin-top: 15px;
-    padding: 12px;
-    border: none;
-    border-radius: 6px;
-    background-color: #2563eb;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+body:not(.app-shell) table {
+    width: 100%;
+    margin-top: 22px;
+    border-collapse: collapse;
+    background-color: var(--color-surface);
 }
 
-form button:hover {
-    background-color: #1d4ed8;
+body:not(.app-shell) thead {
+    background-color: #202c3d;
+    color: var(--color-text-secondary);
 }
 
-.mensagem-erro {
-    background-color: #fee2e2;
-    color: #991b1b;
-    padding: 12px;
-    border-radius: 6px;
-    margin-bottom: 15px;
+body:not(.app-shell) th,
+body:not(.app-shell) td {
+    padding: 13px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
 }
 
-.botao {
-    display: inline-block;
-    background-color: #2563eb;
-    color: white;
-    padding: 12px 20px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: bold;
-    margin-top: 15px;
-    margin-bottom: 15px;
+body:not(.app-shell) td {
+    color: var(--color-text-secondary);
 }
 
-.botao:hover {
-    background-color: #1d4ed8;
+body:not(.app-shell) tbody tr:hover {
+    background-color: var(--color-surface-hover);
+}
+
+body:not(.app-shell) .botao {
+    margin: 5px 0;
+}
+
+body:not(.app-shell) .mensagem-erro {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+}
+
+/* ========================================
+   6. ACESSIBILIDADE E RESPONSIVIDADE
+   ======================================== */
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+    :root {
+        --sidebar-width: 210px;
+    }
+
+    .content-area {
+        padding: 25px;
+    }
+
+    .app-header {
+        padding: 22px 25px;
+    }
+
+    .app-footer {
+        padding: 18px 25px;
+    }
+}
+
+@media (max-width: 650px) {
+    .app-shell {
+        display: block;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 15px;
+    }
+
+    .sidebar-brand {
+        padding-bottom: 15px;
+    }
+
+    .sidebar-section {
+        margin-top: 18px;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .sidebar-nav a {
+        flex: 1 1 120px;
+        padding: 10px;
+    }
+
+    .sidebar-bottom {
+        margin-top: 15px;
+        padding-top: 10px;
+    }
+
+    .app-main {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .app-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        padding: 22px;
+    }
+
+    .app-header h2 {
+        font-size: 21px;
+    }
+
+    .content-area {
+        padding: 20px;
+    }
+
+    .app-footer {
+        flex-direction: column;
+        padding: 18px 20px;
+    }
+
+    .content-area table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    body:not(.app-shell) > main {
+        width: calc(100% - 24px);
+        margin: 20px auto;
+        padding: 18px;
+        overflow-x: auto;
+    }
+
+    body:not(.app-shell) > .menu {
+        padding: 12px;
+        gap: 7px;
+    }
+
+    body:not(.app-shell) > .menu a {
+        padding: 8px;
+    }
+
+    body:not(.app-shell) table {
+        min-width: 650px;
+    }
 }

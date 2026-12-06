@@ -1,0 +1,90 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}StockFlow | Gestão de Estoque{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="app-shell">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-symbol">S</div>
+            <div>
+                <h1>StockFlow</h1>
+                <span>GESTÃO DE ESTOQUE</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-label">MENU PRINCIPAL</span>
+
+            <nav class="sidebar-nav">
+                <a href="{% url 'inicio' %}"
+                   class="{% if request.resolver_match.url_name == 'inicio' %}active{% endif %}">
+                    <span class="nav-icon">⌂</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{% url 'listar_produtos' %}"
+                   class="{% if 'produto' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="nav-icon">▦</span>
+                    <span>Produtos</span>
+                </a>
+
+                <a href="{% url 'listar_categorias' %}"
+                   class="{% if 'categoria' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="nav-icon">◫</span>
+                    <span>Categorias</span>
+                </a>
+
+                <a href="{% url 'listar_fornecedores' %}"
+                   class="{% if 'fornecedor' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="nav-icon">♧</span>
+                    <span>Fornecedores</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <a href="/admin/" target="_blank" rel="noopener noreferrer">
+                <span class="nav-icon">⚙</span>
+                <span>Administração</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="app-header">
+            <div>
+                <span class="header-context">SISTEMA DE CONTROLE DE ESTOQUE</span>
+                <h2>{% block page_heading %}Dashboard{% endblock %}</h2>
+            </div>
+
+            <div class="header-status">
+                <span class="status-indicator"></span>
+                Sistema operacional
+            </div>
+        </header>
+
+        <main class="content-area">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            <span>StockFlow — Sistema de Gerenciamento de Estoque</span>
+            <span>Projeto de Desenvolvimento Web · IFRN</span>
+        </footer>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

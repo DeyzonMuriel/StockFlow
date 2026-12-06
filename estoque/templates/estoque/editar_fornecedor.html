@@ -1,34 +1,72 @@
+
 {% extends "estoque/base.html" %}
+
+{% block title %}StockFlow | Editar Fornecedor{% endblock %}
+
+{% block page_heading %}Editar Fornecedor{% endblock %}
 
 {% block content %}
 
-<h1>Editar Fornecedor</h1>
+<section class="panel">
+    <h1>Editar Fornecedor</h1>
 
-{% if erro %}
-    <p class="mensagem-erro">{{ erro }}</p>
-{% endif %}
+    {% if erro %}
+        <p class="mensagem-erro">{{ erro }}</p>
+    {% endif %}
 
-<form method="POST">
-    {% csrf_token %}
+    <form method="POST">
+        {% csrf_token %}
 
-    <label>Nome:</label>
-    <input type="text" name="nome" value="{{ fornecedor.nome }}" required>
+        <label for="nome">Nome:</label>
+        <input
+            type="text"
+            id="nome"
+            name="nome"
+            value="{{ fornecedor.nome }}"
+            required
+        >
 
-    <label>CNPJ:</label>
-    <input type="text" name="cnpj" value="{{ fornecedor.cnpj|default_if_none:'' }}">
+        <label for="cnpj">CNPJ:</label>
+        <input
+            type="text"
+            id="cnpj"
+            name="cnpj"
+            value="{{ fornecedor.cnpj|default_if_none:'' }}"
+        >
 
-    <label>E-mail:</label>
-    <input type="email" name="email" value="{{ fornecedor.email }}">
+        <label for="email">E-mail:</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            value="{{ fornecedor.email }}"
+        >
 
-    <label>Telefone:</label>
-    <input type="text" name="telefone" value="{{ fornecedor.telefone }}">
+        <label for="telefone">Telefone:</label>
+        <input
+            type="text"
+            id="telefone"
+            name="telefone"
+            value="{{ fornecedor.telefone }}"
+        >
 
-    <label>Endereço:</label>
-    <input type="text" name="endereco" value="{{ fornecedor.endereco }}">
+        <label for="endereco">Endereço:</label>
+        <input
+            type="text"
+            id="endereco"
+            name="endereco"
+            value="{{ fornecedor.endereco }}"
+        >
 
-    <button type="submit">Salvar Alterações</button>
-</form>
+        <div id='buttons-forms'>
+            <button type="submit">Salvar Alterações</button>
+            <a href="{% url 'listar_fornecedores' %}" class="botao-forms">
+                Voltar para fornecedores
+            </a>
+        </div>
+    </form>
 
-<a href="{% url 'listar_fornecedores' %}">Voltar</a>
+
+</section>
 
 {% endblock %}
