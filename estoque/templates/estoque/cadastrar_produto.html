@@ -1,52 +1,82 @@
-{% load static %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "estoque/base.html" %}
 
-    <title>StockFlow | Cadastrar Produto</title>
+{% block title %}StockFlow | Cadastrar Produto{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
-</head>
+{% block page_heading %}Cadastrar Produto{% endblock %}
 
-<body>
+{% block content %}
 
-    <header>
-        <h1>StockFlow</h1>
-        <p>Cadastro de produtos</p>
-    </header>
+<section class="product-form-intro">
+    <div>
+        <h1>Novo produto</h1>
+        <p>Preencha as informações abaixo para adicionar um produto ao estoque.</p>
+    </div>
+</section>
 
-    <nav class="menu">
-        <a href="/">Início</a>
-        <a href="/produtos/">Produtos</a>
-        <a href="/categorias/">Categorias</a>
-        <a href="/fornecedores/">Fornecedores</a>
-        <a href="/admin/">Administração</a>
-    </nav>
+<section class="product-form-panel">
 
-<main>
+    <div class="product-form-header">
+        <div>
+            <h2>Informações do produto</h2>
+            <p>Os campos marcados com <span class="required-mark">*</span> são obrigatórios.</p>
+        </div>
+    </div>
 
-    <h2>Cadastrar Produto</h2>
-
-    <form method="post">
-
+    <form method="post" class="product-form">
         {% csrf_token %}
 
-        {{ form.as_p }}
+        {% if form.non_field_errors %}
+            <div class="form-error-summary">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-        <button type="submit">
-            Cadastrar Produto
-        </button>
+        <div class="product-form-grid">
+
+            {% for field in form %}
+                <div class="form-field {% if field.name == 'descricao' %}form-field-full{% endif %}">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                            <span class="required-mark">*</span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="form-help">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="field-errors">
+                            {% for error in field.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="product-form-actions">
+            <a href="{% url 'listar_produtos' %}" class="form-cancel-button">
+                Cancelar
+            </a>
+
+            <button type="submit" class="botao">
+                Cadastrar produto
+            </button>
+        </div>
 
     </form>
 
-    <p>
-        <a href="/produtos/">Voltar para produtos</a>
-    </p>
+</section>
 
-</main>
-
-</body>
-</html>
+{% endblock %}

@@ -1307,3 +1307,185 @@ button:focus-visible {
     align-self: center;
     margin-top: 0;
 }
+
+/* ========================================
+   9. FORMULÁRIOS DE PRODUTOS
+   ======================================== */
+
+.product-form-intro {
+    margin-bottom: 24px;
+}
+
+.product-form-intro h1 {
+    margin-bottom: 5px;
+    font-size: 22px;
+}
+
+.product-form-intro p,
+.product-form-header p {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.product-form-panel {
+    padding: 26px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.product-form-header {
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.product-form-header h2 {
+    margin-bottom: 5px;
+    font-size: 17px;
+}
+
+.product-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.form-field-full {
+    grid-column: 1 / -1;
+}
+
+.form-field label {
+    margin: 0 !important;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.required-mark {
+    color: var(--color-danger);
+}
+
+.product-form .form-control {
+    width: 100%;
+    min-height: 43px;
+    padding: 11px 13px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    outline: none;
+    background-color: #131c29;
+    color: var(--color-text);
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-form textarea.form-control {
+    min-height: 115px;
+    resize: vertical;
+}
+
+.product-form .form-control:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.product-form .form-control::placeholder {
+    color: var(--color-text-muted);
+}
+
+.form-help {
+    color: var(--color-text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.field-errors {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field-errors span,
+.form-error-summary p {
+    color: #fca5a5;
+    font-size: 11px;
+}
+
+.product-form .form-control:has(option:checked) {
+    color: var(--color-text);
+}
+
+.form-error-summary {
+    padding: 13px 16px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-small);
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+.product-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 22px;
+    margin-top: 26px;
+    border-top: 1px solid var(--color-border);
+}
+
+.product-form .product-form-actions button {
+    align-self: auto;
+    margin: 0;
+}
+
+.form-cancel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 10px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.form-cancel-button:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+@media (max-width: 650px) {
+    .product-form-panel {
+        padding: 17px;
+    }
+
+    .product-form-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .form-field-full {
+        grid-column: auto;
+    }
+
+    .product-form-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .product-form-actions button,
+    .form-cancel-button {
+        width: 100%;
+    }
+}
