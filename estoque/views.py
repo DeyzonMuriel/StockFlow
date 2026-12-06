@@ -3,11 +3,30 @@ from django.db import IntegrityError, transaction
 from .models import Produto, Categoria, Fornecedor
 from .forms_produtos import ProdutoForm
 from django.db.models.deletion import ProtectedError
+from django.db.models import F
 
 
 def inicio(request):
-    return render(request, "estoque/inicio.html")
+    produtos_total = Produto.objects.count()
+    categorias_total = Categoria.objects.count()
+    fornecedores_total = Fornecedor.objects.count()
 
+    produtos_estoque_baixo = (
+        Produto.objects
+        .filter(quantidade_estoque__lte=F("estoque_minimo"))
+        .select_related("categoria", "fornecedor")
+        .order_by("quantidade_estoque", "nome")
+    )
+
+    contexto = {
+        "produtos_total": produtos_total,
+        "categorias_total": categorias_total,
+        "fornecedores_total": fornecedores_total,
+        "estoque_baixo_total": produtos_estoque_baixo.count(),
+        "produtos_estoque_baixo": produtos_estoque_baixo[:5],
+    }
+
+    return render(request, "estoque/inicio.html", contexto)
 
 def listar_produtos(request):
     produtos = Produto.objects.all()

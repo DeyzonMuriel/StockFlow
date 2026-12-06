@@ -1,41 +1,147 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StockFlow | Início</title>
 
-    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
-</head>
+{% extends "estoque/base.html" %}
 
-<body>
+{% block title %}StockFlow | Dashboard{% endblock %}
 
-    <header>
-        <h1>StockFlow</h1>
-        <p>Sistema de gerenciamento de estoque</p>
-    </header>
+{% block page_heading %}Dashboard{% endblock %}
 
-    <nav class="menu">
-        <a href="/">Início</a>
-        <a href="/produtos/">Produtos</a>
-        <a href="/categorias/">Categorias</a>
-        <a href="/fornecedores/">Fornecedores</a>
-        <a href="/admin/">Administração</a>
-    </nav>
+{% block content %}
 
-    <main>
-        <h2>Bem-vindo ao StockFlow!</h2>
+<div class="dashboard-intro">
+    <div>
+        <h1>Visão geral do estoque</h1>
+        <p>Acompanhe os principais indicadores do seu negócio.</p>
+    </div>
 
-        <p>
-            Organize seus produtos, categorias e fornecedores
-            em um só lugar.
-        </p>
+    <a href="{% url 'cadastrar_produto' %}" class="botao">
+        + Cadastrar produto
+    </a>
+</div>
 
-        <p>
-            Utilize o menu acima para navegar pelo sistema.
-        </p>
-    </main>
+<section class="dashboard-grid">
 
-</body>
-</html>
+    <article class="metric-card">
+        <div class="metric-icon">▦</div>
+        <span class="metric-label">Total de produtos</span>
+        <strong class="metric-value">{{ produtos_total }}</strong>
+        <span class="metric-description">Produtos cadastrados</span>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-icon">◫</div>
+        <span class="metric-label">Categorias</span>
+        <strong class="metric-value">{{ categorias_total }}</strong>
+        <span class="metric-description">Categorias cadastradas</span>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-icon">♧</div>
+        <span class="metric-label">Fornecedores</span>
+        <strong class="metric-value">{{ fornecedores_total }}</strong>
+        <span class="metric-description">Fornecedores cadastrados</span>
+    </article>
+
+    <article class="metric-card metric-warning">
+        <div class="metric-icon">!</div>
+        <span class="metric-label">Estoque baixo</span>
+        <strong class="metric-value">{{ estoque_baixo_total }}</strong>
+        <span class="metric-description">Produtos no limite ou abaixo dele</span>
+    </article>
+
+</section>
+
+<section class="dashboard-panel panel">
+
+    <div class="dashboard-panel-header">
+        <div>
+            <h2>Produtos que precisam de atenção</h2>
+            <p>Produtos com quantidade igual ou inferior ao estoque mínimo.</p>
+        </div>
+
+        <a href="{% url 'listar_produtos' %}" class="dashboard-link">
+            Ver todos
+        </a>
+    </div>
+
+    {% if produtos_estoque_baixo %}
+
+        <div class="dashboard-table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>SKU</th>
+                        <th>Categoria</th>
+                        <th>Quantidade</th>
+                        <th>Estoque mínimo</th>
+                        <th>Situação</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for produto in produtos_estoque_baixo %}
+                        <tr>
+                            <td>{{ produto.nome }}</td>
+                            <td>{{ produto.sku }}</td>
+                            <td>{{ produto.categoria.nome }}</td>
+                            <td>{{ produto.quantidade_estoque }}</td>
+                            <td>{{ produto.estoque_minimo }}</td>
+                            <td>
+                                {% if produto.quantidade_estoque == 0 %}
+                                    <span class="stock-badge stock-danger">
+                                        Sem estoque
+                                    </span>
+                                {% else %}
+                                    <span class="stock-badge stock-warning">
+                                        Estoque baixo
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+
+        <div class="dashboard-empty">
+            <span>✓</span>
+            <h3>Nenhum produto com estoque baixo</h3>
+            <p>Todos os produtos estão acima do estoque mínimo cadastrado.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+<section class="dashboard-shortcuts">
+    <a href="{% url 'listar_produtos' %}" class="shortcut-card">
+        <span>▦</span>
+        <div>
+            <strong>Gerenciar produtos</strong>
+            <p>Consultar e atualizar produtos</p>
+        </div>
+        <span class="shortcut-arrow">→</span>
+    </a>
+
+    <a href="{% url 'listar_categorias' %}" class="shortcut-card">
+        <span>◫</span>
+        <div>
+            <strong>Gerenciar categorias</strong>
+            <p>Organizar categorias do estoque</p>
+        </div>
+        <span class="shortcut-arrow">→</span>
+    </a>
+
+    <a href="{% url 'listar_fornecedores' %}" class="shortcut-card">
+        <span>♧</span>
+        <div>
+            <strong>Gerenciar fornecedores</strong>
+            <p>Consultar seus fornecedores</p>
+        </div>
+        <span class="shortcut-arrow">→</span>
+    </a>
+</section>
+
+{% endblock %}
