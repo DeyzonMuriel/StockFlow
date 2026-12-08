@@ -95,6 +95,7 @@ def cadastrar_produto(request):
     )
 
 
+
 @login_required
 def cadastrar_categoria(request):
     erro = None
@@ -106,7 +107,10 @@ def cadastrar_categoria(request):
         if not nome:
             erro = "O nome da categoria é obrigatório."
 
-        elif Categoria.objects.filter(nome__iexact=nome).exists():
+        elif any(
+            categoria.nome.casefold() == nome.casefold()
+            for categoria in Categoria.objects.all()
+        ):
             erro = "Já existe uma categoria com esse nome."
 
         else:
@@ -122,6 +126,7 @@ def cadastrar_categoria(request):
         "estoque/cadastrar_categoria.html",
         {"erro": erro},
     )
+
 
 
 @login_required
@@ -199,9 +204,12 @@ def editar_categoria(request, categoria_id):
             erro = "O nome da categoria é obrigatório."
 
         # Verifica se já existe outra categoria com esse nome
-        elif Categoria.objects.filter(
-            nome__iexact=nome
-        ).exclude(id=categoria.id).exists():
+        elif any(
+            outra_categoria.nome.casefold() == nome.casefold()
+            for outra_categoria in Categoria.objects.exclude(
+                id=categoria.id
+            )
+        ):
 
             erro = "Já existe uma categoria com esse nome."
 
