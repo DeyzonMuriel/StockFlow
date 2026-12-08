@@ -35,7 +35,10 @@ def inicio(request):
 
 @login_required
 def listar_produtos(request):
-    produtos = Produto.objects.all()
+    produtos = Produto.objects.select_related(
+    "categoria",
+    "fornecedor"
+    )
 
     return render(
         request,
