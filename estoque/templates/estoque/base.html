@@ -69,10 +69,23 @@
                 <h2>{% block page_heading %}Dashboard{% endblock %}</h2>
             </div>
 
-            <div class="header-status">
+        <div class="header-user">
+            <div class="header-user-info">
                 <span class="status-indicator"></span>
-                Sistema operacional
+
+                <div>
+                    <strong>{{ request.user.username }}</strong>
+                    <span>Usuário conectado</span>
+                </div>
             </div>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    Sair
+                </button>
+            </form>
+        </div>
         </header>
 
         <main class="content-area">

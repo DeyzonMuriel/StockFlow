@@ -4,8 +4,8 @@ from .models import Produto, Categoria, Fornecedor
 from .forms_produtos import ProdutoForm
 from django.db.models.deletion import ProtectedError
 from django.db.models import F
-
-
+from django.contrib.auth.decorators import login_required
+@login_required
 def inicio(request):
     produtos_total = Produto.objects.count()
     categorias_total = Categoria.objects.count()
@@ -27,7 +27,7 @@ def inicio(request):
     }
 
     return render(request, "estoque/inicio.html", contexto)
-
+@login_required
 def listar_produtos(request):
     produtos = Produto.objects.all()
 
@@ -36,7 +36,7 @@ def listar_produtos(request):
         "estoque/produtos.html",
         {"produtos": produtos}
     )
-
+@login_required
 def listar_categorias(request):
     categorias = Categoria.objects.all()
 
@@ -45,7 +45,7 @@ def listar_categorias(request):
         "estoque/categorias.html",
         {"categorias": categorias}
     )
-
+@login_required
 def listar_fornecedores(request):
     fornecedores = Fornecedor.objects.all()
 
@@ -54,7 +54,7 @@ def listar_fornecedores(request):
         "estoque/fornecedores.html",
         {"fornecedores": fornecedores}
     )
-
+@login_required
 def cadastrar_produto(request):
 
     if request.method == "POST":
@@ -84,7 +84,7 @@ def cadastrar_produto(request):
         "estoque/cadastrar_produto.html",
         {"form": form}
     )
-
+@login_required
 def cadastrar_categoria(request):
     erro = None
 
@@ -111,7 +111,7 @@ def cadastrar_categoria(request):
         "estoque/cadastrar_categoria.html",
         {"erro": erro},
     )
-
+@login_required
 def cadastrar_fornecedor(request):
     erro = None
 
@@ -145,6 +145,7 @@ def cadastrar_fornecedor(request):
         "estoque/cadastrar_fornecedor.html",
         {"erro": erro},
     )
+@login_required
 def editar_fornecedor(request, fornecedor_id):
     fornecedor = get_object_or_404(Fornecedor, pk=fornecedor_id)
 
@@ -183,7 +184,7 @@ def editar_fornecedor(request, fornecedor_id):
             "erro": erro,
         }
     )
-
+@login_required
 def editar_categoria(request, categoria_id):
     # Busca a categoria pelo ID
     categoria = get_object_or_404(Categoria, id=categoria_id)
@@ -228,6 +229,7 @@ def editar_categoria(request, categoria_id):
             "erro": erro,
         }
     )
+@login_required
 def editar_produto(request, produto_id):
 
     produto = get_object_or_404(Produto, pk=produto_id)
@@ -262,7 +264,7 @@ def editar_produto(request, produto_id):
             "produto": produto,
         }
     )
-
+@login_required
 def excluir_produto(request, produto_id):
 
     if request.method == "POST":
@@ -271,6 +273,7 @@ def excluir_produto(request, produto_id):
         produto.delete()
 
     return redirect("listar_produtos")
+@login_required
 def excluir_categoria(request, categoria_id):
     categoria = get_object_or_404(Categoria, pk=categoria_id)
 
@@ -296,7 +299,7 @@ def excluir_categoria(request, categoria_id):
         )
 
     return redirect("listar_categorias")
-
+@login_required
 def excluir_fornecedor(request, fornecedor_id):
     fornecedor = get_object_or_404(Fornecedor, pk=fornecedor_id)
 
