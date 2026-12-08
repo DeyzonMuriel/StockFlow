@@ -18,13 +18,15 @@
         <p>Cadastro de produtos</p>
     </header>
 
+    
     <nav class="menu">
-        <a href="/">Início</a>
-        <a href="/produtos/">Produtos</a>
-        <a href="/categorias/">Categorias</a>
-        <a href="/fornecedores/">Fornecedores</a>
+        <a href="{% url 'inicio' %}">Início</a>
+        <a href="{% url 'listar_produtos' %}">Produtos</a>
+        <a href="{% url 'listar_categorias' %}">Categorias</a>
+        <a href="{% url 'listar_fornecedores' %}">Fornecedores</a>
         <a href="/admin/">Administração</a>
     </nav>
+
 
 <main>
 
@@ -43,7 +45,7 @@
     </form>
 
     <p>
-        <a href="/produtos/">Voltar para produtos</a>
+        <a href="{% url 'listar_produtos' %}">Voltar para produtos</a>
     </p>
 
 </main>
