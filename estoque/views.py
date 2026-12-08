@@ -1,3 +1,4 @@
+
 from .forms_fornecedores import FornecedorForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import IntegrityError, transaction
@@ -6,6 +7,8 @@ from .forms_produtos import ProdutoForm
 from django.db.models.deletion import ProtectedError
 from django.db.models import F
 from django.contrib.auth.decorators import login_required
+
+
 @login_required
 def inicio(request):
     produtos_total = Produto.objects.count()
@@ -28,6 +31,8 @@ def inicio(request):
     }
 
     return render(request, "estoque/inicio.html", contexto)
+
+
 @login_required
 def listar_produtos(request):
     produtos = Produto.objects.all()
@@ -37,6 +42,8 @@ def listar_produtos(request):
         "estoque/produtos.html",
         {"produtos": produtos}
     )
+
+
 @login_required
 def listar_categorias(request):
     categorias = Categoria.objects.all()
@@ -46,6 +53,8 @@ def listar_categorias(request):
         "estoque/categorias.html",
         {"categorias": categorias}
     )
+
+
 @login_required
 def listar_fornecedores(request):
     fornecedores = Fornecedor.objects.all()
@@ -55,15 +64,14 @@ def listar_fornecedores(request):
         "estoque/fornecedores.html",
         {"fornecedores": fornecedores}
     )
+
+
 @login_required
 def cadastrar_produto(request):
-
     if request.method == "POST":
-
         form = ProdutoForm(request.POST)
 
         if form.is_valid():
-
             try:
                 with transaction.atomic():
                     form.save()
@@ -85,6 +93,8 @@ def cadastrar_produto(request):
         "estoque/cadastrar_produto.html",
         {"form": form}
     )
+
+
 @login_required
 def cadastrar_categoria(request):
     erro = None
@@ -112,11 +122,9 @@ def cadastrar_categoria(request):
         "estoque/cadastrar_categoria.html",
         {"erro": erro},
     )
+
+
 @login_required
-def cadastrar_fornecedor(request):
-    erro = None
-
-
 def cadastrar_fornecedor(request):
     if request.method == "POST":
         form = FornecedorForm(request.POST)
@@ -139,12 +147,9 @@ def cadastrar_fornecedor(request):
         "estoque/cadastrar_fornecedor.html",
         {"form": form},
     )
+
+
 @login_required
-def editar_fornecedor(request, fornecedor_id):
-    fornecedor = get_object_or_404(Fornecedor, pk=fornecedor_id)
-
-
-
 def editar_fornecedor(request, fornecedor_id):
     fornecedor = get_object_or_404(Fornecedor, pk=fornecedor_id)
 
@@ -175,6 +180,8 @@ def editar_fornecedor(request, fornecedor_id):
             "fornecedor": fornecedor,
         }
     )
+
+
 @login_required
 def editar_categoria(request, categoria_id):
     # Busca a categoria pelo ID
@@ -184,7 +191,6 @@ def editar_categoria(request, categoria_id):
 
     # Verifica se o formulário foi enviado
     if request.method == "POST":
-
         nome = request.POST.get("nome", "").strip()
         descricao = request.POST.get("descricao", "").strip()
 
@@ -220,17 +226,16 @@ def editar_categoria(request, categoria_id):
             "erro": erro,
         }
     )
+
+
 @login_required
 def editar_produto(request, produto_id):
-
     produto = get_object_or_404(Produto, pk=produto_id)
 
     if request.method == "POST":
-
         form = ProdutoForm(request.POST, instance=produto)
 
         if form.is_valid():
-
             try:
                 with transaction.atomic():
                     form.save()
@@ -255,15 +260,17 @@ def editar_produto(request, produto_id):
             "produto": produto,
         }
     )
+
+
 @login_required
 def excluir_produto(request, produto_id):
-
     if request.method == "POST":
         produto = get_object_or_404(Produto, pk=produto_id)
-
         produto.delete()
 
     return redirect("listar_produtos")
+
+
 @login_required
 def excluir_categoria(request, categoria_id):
     categoria = get_object_or_404(Categoria, pk=categoria_id)
@@ -290,6 +297,8 @@ def excluir_categoria(request, categoria_id):
         )
 
     return redirect("listar_categorias")
+
+
 @login_required
 def excluir_fornecedor(request, fornecedor_id):
     fornecedor = get_object_or_404(Fornecedor, pk=fornecedor_id)
