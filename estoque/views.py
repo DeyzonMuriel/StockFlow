@@ -1,3 +1,4 @@
+from .forms_fornecedores import FornecedorForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import IntegrityError, transaction
 from .models import Produto, Categoria, Fornecedor
@@ -112,77 +113,65 @@ def cadastrar_categoria(request):
         {"erro": erro},
     )
 
+
+
 def cadastrar_fornecedor(request):
-    erro = None
-
     if request.method == "POST":
-        nome = request.POST.get("nome", "").strip()
-        cnpj = request.POST.get("cnpj", "").strip() or None
-        email = request.POST.get("email", "").strip()
-        telefone = request.POST.get("telefone", "").strip()
-        endereco = request.POST.get("endereco", "").strip()
+        form = FornecedorForm(request.POST)
 
-        if not nome:
-            erro = "O nome do fornecedor é obrigatório."
-
-        else:
+        if form.is_valid():
             try:
-                Fornecedor.objects.create(
-                    nome=nome,
-                    cnpj=cnpj,
-                    email=email,
-                    telefone=telefone,
-                    endereco=endereco,
-                )
-
+                form.save()
                 return redirect("listar_fornecedores")
 
             except IntegrityError:
-                erro = "Este CNPJ já está cadastrado."
+                form.add_error(
+                    "cnpj",
+                    "Este CNPJ já está cadastrado."
+                )
+    else:
+        form = FornecedorForm()
 
     return render(
         request,
         "estoque/cadastrar_fornecedor.html",
-        {"erro": erro},
+        {"form": form},
     )
+
+
+
 def editar_fornecedor(request, fornecedor_id):
     fornecedor = get_object_or_404(Fornecedor, pk=fornecedor_id)
 
-    erro = None
-
     if request.method == "POST":
-        nome = request.POST.get("nome", "").strip()
-        cnpj = request.POST.get("cnpj", "").strip() or None
-        email = request.POST.get("email", "").strip()
-        telefone = request.POST.get("telefone", "").strip()
-        endereco = request.POST.get("endereco", "").strip()
+        form = FornecedorForm(
+            request.POST,
+            instance=fornecedor
+        )
 
-        if not nome:
-            erro = "O nome do fornecedor é obrigatório."
+        if form.is_valid():
+            try:
+                form.save()
+                return redirect("listar_fornecedores")
 
-        elif Fornecedor.objects.filter(
-            cnpj=cnpj
-        ).exclude(id=fornecedor.id).exists() and cnpj:
-            erro = "Este CNPJ já está cadastrado."
-
-        else:
-            fornecedor.nome = nome
-            fornecedor.cnpj = cnpj
-            fornecedor.email = email
-            fornecedor.telefone = telefone
-            fornecedor.endereco = endereco
-            fornecedor.save()
-
-            return redirect("listar_fornecedores")
+            except IntegrityError:
+                form.add_error(
+                    "cnpj",
+                    "Este CNPJ já está cadastrado."
+                )
+    else:
+        form = FornecedorForm(instance=fornecedor)
 
     return render(
         request,
         "estoque/editar_fornecedor.html",
         {
+            "form": form,
             "fornecedor": fornecedor,
-            "erro": erro,
         }
     )
+
+
 
 def editar_categoria(request, categoria_id):
     # Busca a categoria pelo ID
