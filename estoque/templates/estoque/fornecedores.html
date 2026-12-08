@@ -1,85 +1,75 @@
-{% load static %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "estoque/base.html" %}
 
-    <title>StockFlow | Fornecedores</title>
+{% block title %}StockFlow | Fornecedores{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
-</head>
+{% block page_heading %}Fornecedores{% endblock %}
 
-<body>
+{% block content %}
 
-    <header>
-        <h1>StockFlow</h1>
-        <p>Gerenciamento de fornecedores</p>
-    </header>
+<section class="panel">
 
-    <nav class="menu">
-        <a href="/">Início</a>
-        <a href="/produtos/">Produtos</a>
-        <a href="/categorias/">Categorias</a>
-        <a href="/fornecedores/">Fornecedores</a>
-        <a href="/admin/">Administração</a>
-    </nav>
+    <h1>Lista de Fornecedores</h1>
 
-    <main>
-        <h2>Lista de Fornecedores</h2>
-        {% if erro_exclusao %}
-            <p class="mensagem-erro">
-                {{ erro_exclusao }}
-            </p>
-        {% endif %}
-        <a href="{% url 'cadastrar_fornecedor' %}" class="botao">
-            + Cadastrar fornecedor
-        </a>
+    {% if erro_exclusao %}
+        <p class="mensagem-erro">
+            {{ erro_exclusao }}
+        </p>
+    {% endif %}
 
-        {% if fornecedores %}
-            <table>
-                <thead>
+    <a href="{% url 'cadastrar_fornecedor' %}" class="botao">
+        + Cadastrar fornecedor
+    </a>
+
+    {% if fornecedores %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>CNPJ</th>
+                    <th>E-mail</th>
+                    <th>Telefone</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for fornecedor in fornecedores %}
                     <tr>
-                        <th>ID</th>
-                        <th>Nome</th>
-                        <th>CNPJ</th>
-                        <th>E-mail</th>
-                        <th>Telefone</th>
-                        <th>Ações</th>
+                        <td>{{ fornecedor.id }}</td>
+                        <td>{{ fornecedor.nome }}</td>
+                        <td>{{ fornecedor.cnpj|default:"Não informado" }}</td>
+                        <td>{{ fornecedor.email|default:"Não informado" }}</td>
+                        <td>{{ fornecedor.telefone|default:"Não informado" }}</td>
+
+                        <td>
+                            <a
+                                href="{% url 'editar_fornecedor' fornecedor.id %}"
+                                class="botao"
+                            >
+                                Editar
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{% url 'excluir_fornecedor' fornecedor.id %}"
+                                style="display: inline;"
+                                onsubmit="return confirm('Tem certeza que deseja excluir este fornecedor?')"
+                            >
+                                {% csrf_token %}
+                                <button type="submit">Excluir</button>
+                            </form>
+                        </td>
                     </tr>
-                </thead>
+                {% endfor %}
+            </tbody>
+        </table>
 
-                <tbody>
-                    {% for fornecedor in fornecedores %}
-                        <tr>
-                            <td>{{ fornecedor.id }}</td>
-                            <td>{{ fornecedor.nome }}</td>
-                            <td>{{ fornecedor.cnpj|default:"Não informado" }}</td>
-                            <td>{{ fornecedor.email|default:"Não informado" }}</td>
-                            <td>{{ fornecedor.telefone|default:"Não informado" }}</td>
-                            <td>
-                                <a href="{% url 'editar_fornecedor' fornecedor.id %}" class='botao'>
-                                    Editar
-                                </a>
-                                <form
-                                    method="POST"
-                                    action="{% url 'excluir_fornecedor' fornecedor.id %}"
-                                    style="display: inline;"
-                                    onsubmit="return confirm('Tem certeza que deseja excluir este fornecedor?')"
-                                >
-                                    {% csrf_token %}
-                                    <button type="submit">Excluir</button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>Nenhum fornecedor cadastrado.</p>
-        {% endif %}
-    </main>
+    {% else %}
+        <p>Nenhum fornecedor cadastrado.</p>
+    {% endif %}
 
-</body>
-</html>
+</section>
+
+{% endblock %}
