@@ -1,90 +1,42 @@
-{% load static %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
+{% extends "estoque/base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}StockFlow | Cadastrar Fornecedor{% endblock %}
 
-    <title>StockFlow | Cadastrar Fornecedor</title>
+{% block page_heading %}Cadastrar Fornecedor{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
-</head>
+{% block content %}
 
-<body>
+<section class="panel">
+    <h1>Cadastrar Fornecedor</h1>
 
-    <header>
-        <h1>StockFlow</h1>
-        <p>Cadastro de fornecedores</p>
-    </header>
+    <form method="POST">
+        {% csrf_token %}
 
-    <nav class="menu">
-        <a href="/">Início</a>
-        <a href="/produtos/">Produtos</a>
-        <a href="/categorias/">Categorias</a>
-        <a href="/fornecedores/">Fornecedores</a>
-        <a href="/admin/">Administração</a>
-    </nav>
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}:
+            </label>
 
-    <main>
+            {{ field }}
 
-        <h2>Cadastrar Fornecedor</h2>
+            {% for error in field.errors %}
+                <p class="mensagem-erro">{{ error }}</p>
+            {% endfor %}
+        {% endfor %}
 
-        {% if erro %}
-            <p class="mensagem-erro">{{ erro }}</p>
-        {% endif %}
+        {% for error in form.non_field_errors %}
+            <p class="mensagem-erro">{{ error }}</p>
+        {% endfor %}
 
-        <form method="post">
+        <div id="buttons-forms">
+            <button type="submit">Cadastrar Fornecedor</button>
 
-            {% csrf_token %}
+            <a href="{% url 'listar_fornecedores' %}" class="botao-forms">
+                Voltar para fornecedores
+            </a>
+        </div>
+    </form>
+</section>
 
-            <label for="nome">Nome do fornecedor:</label>
-            <input
-                type="text"
-                id="nome"
-                name="nome"
-                maxlength="150"
-                required
-            >
-
-            <label for="cnpj">CNPJ:</label>
-            <input
-                type="text"
-                id="cnpj"
-                name="cnpj"
-                maxlength="18"
-                placeholder="Opcional"
-            >
-
-            <label for="email">E-mail:</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-            >
-
-            <label for="telefone">Telefone:</label>
-            <input
-                type="text"
-                id="telefone"
-                name="telefone"
-                maxlength="20"
-            >
-
-            <label for="endereco">Endereço:</label>
-            <textarea
-                id="endereco"
-                name="endereco"
-            ></textarea>
-
-            <button type="submit">
-                Cadastrar Fornecedor
-            </button>
-
-        </form>
-
-    </main>
-
-</body>
-</html>
+{% endblock %}

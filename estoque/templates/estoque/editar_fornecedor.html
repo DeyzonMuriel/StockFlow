@@ -10,63 +10,33 @@
 <section class="panel">
     <h1>Editar Fornecedor</h1>
 
-    {% if erro %}
-        <p class="mensagem-erro">{{ erro }}</p>
-    {% endif %}
-
     <form method="POST">
         {% csrf_token %}
 
-        <label for="nome">Nome:</label>
-        <input
-            type="text"
-            id="nome"
-            name="nome"
-            value="{{ fornecedor.nome }}"
-            required
-        >
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}:
+            </label>
 
-        <label for="cnpj">CNPJ:</label>
-        <input
-            type="text"
-            id="cnpj"
-            name="cnpj"
-            value="{{ fornecedor.cnpj|default_if_none:'' }}"
-        >
+            {{ field }}
 
-        <label for="email">E-mail:</label>
-        <input
-            type="email"
-            id="email"
-            name="email"
-            value="{{ fornecedor.email }}"
-        >
+            {% for error in field.errors %}
+                <p class="mensagem-erro">{{ error }}</p>
+            {% endfor %}
+        {% endfor %}
 
-        <label for="telefone">Telefone:</label>
-        <input
-            type="text"
-            id="telefone"
-            name="telefone"
-            value="{{ fornecedor.telefone }}"
-        >
+        {% for error in form.non_field_errors %}
+            <p class="mensagem-erro">{{ error }}</p>
+        {% endfor %}
 
-        <label for="endereco">Endereço:</label>
-        <input
-            type="text"
-            id="endereco"
-            name="endereco"
-            value="{{ fornecedor.endereco }}"
-        >
-
-        <div id='buttons-forms'>
+        <div id="buttons-forms">
             <button type="submit">Salvar Alterações</button>
+
             <a href="{% url 'listar_fornecedores' %}" class="botao-forms">
                 Voltar para fornecedores
             </a>
         </div>
     </form>
-
-
 </section>
 
 {% endblock %}
