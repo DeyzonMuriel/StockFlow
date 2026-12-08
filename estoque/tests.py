@@ -230,3 +230,142 @@ class ExcluirFornecedorTests(TestCase):
             Fornecedor.objects.filter(id=self.fornecedor.id).exists()
         )
         self.assertRedirects(response, reverse("listar_fornecedores"))
+
+
+class CadastroFornecedorTests(TestCase):
+
+    def test_cadastrar_fornecedor(self):
+        resposta = self.client.post(
+            reverse("cadastrar_fornecedor"),
+            {
+                "nome": "Fornecedor Novo",
+                "cnpj": "12.345.678/0001-90",
+                "email": "contato@fornecedor.com",
+                "telefone": "84999999999",
+                "endereco": "Rua Principal",
+            }
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("listar_fornecedores")
+        )
+
+        self.assertTrue(
+            Fornecedor.objects.filter(nome="Fornecedor Novo").exists()
+        )
+
+    def test_impedir_cadastro_sem_nome(self):
+        resposta = self.client.post(
+            reverse("cadastrar_fornecedor"),
+            {
+                "nome": "",
+                "cnpj": "",
+            }
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(Fornecedor.objects.count(), 0)
+
+    def test_impedir_cnpj_duplicado(self):
+        Fornecedor.objects.create(
+            nome="Fornecedor Existente",
+            cnpj="12.345.678/0001-90",
+        )
+
+        resposta = self.client.post(
+            reverse("cadastrar_fornecedor"),
+            {
+                "nome": "Outro Fornecedor",
+                "cnpj": "12.345.678/0001-90",
+            }
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(Fornecedor.objects.count(), 1)
+
+
+class EditarFornecedorTests(TestCase):
+
+    def setUp(self):
+        self.fornecedor = Fornecedor.objects.create(
+            nome="Fornecedor Original",
+            cnpj="12.345.678/0001-90",
+        )
+
+    def test_editar_fornecedor(self):
+        resposta = self.client.post(
+            reverse(
+                "editar_fornecedor",
+                args=[self.fornecedor.id]
+            ),
+            {
+                "nome": "Fornecedor Atualizado",
+                "cnpj": "98.765.432/0001-10",
+                "email": "novo@email.com",
+                "telefone": "84999999999",
+                "endereco": "Nova Rua",
+            }
+        )
+
+        self.fornecedor.refresh_from_db()
+
+        self.assertEqual(
+            self.fornecedor.nome,
+            "Fornecedor Atualizado"
+        )
+        self.assertEqual(
+            self.fornecedor.cnpj,
+            "98.765.432/0001-10"
+        )
+        self.assertRedirects(
+            resposta,
+            reverse("listar_fornecedores")
+        )
+
+    def test_impedir_edicao_com_nome_vazio(self):
+        resposta = self.client.post(
+            reverse(
+                "editar_fornecedor",
+                args=[self.fornecedor.id]
+            ),
+            {
+                "nome": "",
+                "cnpj": "",
+            }
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        self.fornecedor.refresh_from_db()
+
+        self.assertEqual(
+            self.fornecedor.nome,
+            "Fornecedor Original"
+        )
+
+    def test_impedir_edicao_com_cnpj_duplicado(self):
+        Fornecedor.objects.create(
+            nome="Outro Fornecedor",
+            cnpj="98.765.432/0001-10",
+        )
+
+        resposta = self.client.post(
+            reverse(
+                "editar_fornecedor",
+                args=[self.fornecedor.id]
+            ),
+            {
+                "nome": "Fornecedor Original",
+                "cnpj": "98.765.432/0001-10",
+            }
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        self.fornecedor.refresh_from_db()
+
+        self.assertEqual(
+            self.fornecedor.cnpj,
+            "12.345.678/0001-90"
+        )
