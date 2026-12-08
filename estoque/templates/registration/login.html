@@ -1,0 +1,83 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StockFlow | Entrar</title>
+
+    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
+</head>
+
+<body class="login-page">
+
+    <main class="login-container">
+
+        <div class="login-brand">
+            <div class="brand-symbol">S</div>
+            <h1>StockFlow</h1>
+            <span>GESTÃO DE ESTOQUE</span>
+        </div>
+
+        <section class="login-card">
+
+            <div class="login-heading">
+                <h2>Bem-vindo de volta</h2>
+                <p>Entre com suas credenciais para acessar o sistema.</p>
+            </div>
+
+            {% if form.errors %}
+                <div class="mensagem-erro">
+                    Usuário ou senha inválidos. Verifique suas credenciais.
+                </div>
+            {% endif %}
+
+            {% if next %}
+                {% if user.is_authenticated %}
+                    <div class="mensagem-erro">
+                        Sua conta não possui permissão para acessar essa página.
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                <div class="login-field">
+                    <label for="{{ form.username.id_for_label }}">
+                        Usuário
+                    </label>
+
+                    {{ form.username }}
+                </div>
+
+                <div class="login-field">
+                    <label for="{{ form.password.id_for_label }}">
+                        Senha
+                    </label>
+
+                    {{ form.password }}
+                </div>
+
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <button type="submit" class="login-button">
+                    Entrar no sistema
+                </button>
+            </form>
+
+        </section>
+
+        <footer class="login-footer">
+            StockFlow — Sistema de Gerenciamento de Estoque
+            <br>
+            Projeto de Desenvolvimento Web · IFRN
+        </footer>
+
+    </main>
+
+</body>
+</html>

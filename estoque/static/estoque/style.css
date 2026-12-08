@@ -991,3 +991,202 @@ button:focus-visible {
         align-items: flex-start;
     }
 }
+
+/* ========================================
+   8. AUTENTICAÇÃO — LOGIN
+   ======================================== */
+
+.login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 30px 20px;
+    background:
+        radial-gradient(
+            circle at top,
+            rgba(59, 130, 246, 0.10),
+            transparent 45%
+        ),
+        var(--color-background);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 430px;
+}
+
+.login-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.login-brand .brand-symbol {
+    margin-bottom: 12px;
+    width: 50px;
+    height: 50px;
+    font-size: 26px;
+}
+
+.login-brand h1 {
+    color: var(--color-text);
+    font-size: 25px;
+}
+
+.login-brand > span {
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.login-card {
+    padding: 32px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.login-heading {
+    margin-bottom: 25px;
+}
+
+.login-heading h2 {
+    margin-bottom: 7px;
+    color: var(--color-text);
+    font-size: 21px;
+}
+
+.login-heading p {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.login-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.login-field label {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.login-field input {
+    width: 100%;
+    min-height: 45px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    outline: none;
+    background-color: #131c29;
+    color: var(--color-text);
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.login-field input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.login-button {
+    width: 100%;
+    min-height: 45px;
+    margin-top: 5px;
+    border-radius: var(--radius-small);
+    background-color: var(--color-primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.login-button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.login-footer {
+    margin-top: 25px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+.login-card .mensagem-erro {
+    margin: 0 0 18px;
+    font-size: 12px;
+}
+
+.login-field input:focus-visible,
+.login-button:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 25px 20px;
+    }
+
+    .login-heading h2 {
+        font-size: 19px;
+    }
+}
+/* ========================================
+   9. USUÁRIO E LOGOUT
+   ======================================== */
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-user-info strong {
+    display: block;
+    color: var(--color-text);
+    font-size: 13px;
+}
+
+.header-user-info div > span {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+.header-user form {
+    margin: 0;
+}
+
+.logout-button {
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+.logout-button:hover {
+    background-color: var(--color-danger);
+    color: white;
+}

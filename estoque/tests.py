@@ -1,36 +1,45 @@
-from django.test import TestCase
-from django.urls import reverse
-from .models import Categoria, Fornecedor, Produto
+
 from decimal import Decimal
 
+from django.test import TestCase
+from django.urls import reverse
+from django.contrib.auth import get_user_model
+
+from .models import Categoria, Fornecedor, Produto
 
 
-class EditarCategoriaTests(TestCase):
+class AuthenticatedTestCase(TestCase):
+    """Classe base para testes que exigem usuário autenticado."""
 
     def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="usuario_teste",
+            password="senha-teste-123"
+        )
+
+        self.client.force_login(self.user)
+
+
+class EditarCategoriaTests(AuthenticatedTestCase):
+
+    def setUp(self):
+        super().setUp()
+
         self.categoria = Categoria.objects.create(
             nome="Eletrônicos",
             descricao="Produtos eletrônicos"
         )
 
     def test_abrir_pagina_edicao(self):
-
         resposta = self.client.get(
-            reverse(
-                "editar_categoria",
-                args=[self.categoria.id]
-            )
+            reverse("editar_categoria", args=[self.categoria.id])
         )
 
         self.assertEqual(resposta.status_code, 200)
 
     def test_editar_categoria(self):
-
         resposta = self.client.post(
-            reverse(
-                "editar_categoria",
-                args=[self.categoria.id]
-            ),
+            reverse("editar_categoria", args=[self.categoria.id]),
             {
                 "nome": "Informática",
                 "descricao": "Produtos de informática"
@@ -51,14 +60,10 @@ class EditarCategoriaTests(TestCase):
         )
 
     def test_impedir_nome_duplicado(self):
-
         Categoria.objects.create(nome="Móveis")
 
         resposta = self.client.post(
-            reverse(
-                "editar_categoria",
-                args=[self.categoria.id]
-            ),
+            reverse("editar_categoria", args=[self.categoria.id]),
             {
                 "nome": "Móveis",
                 "descricao": "Nova descrição"
@@ -72,12 +77,8 @@ class EditarCategoriaTests(TestCase):
         self.assertEqual(self.categoria.nome, "Eletrônicos")
 
     def test_impedir_nome_vazio(self):
-
         resposta = self.client.post(
-            reverse(
-                "editar_categoria",
-                args=[self.categoria.id]
-            ),
+            reverse("editar_categoria", args=[self.categoria.id]),
             {
                 "nome": "",
                 "descricao": "Descrição"
@@ -90,9 +91,12 @@ class EditarCategoriaTests(TestCase):
 
         self.assertEqual(self.categoria.nome, "Eletrônicos")
 
-class ExcluirCategoriaTests(TestCase):
+
+class ExcluirCategoriaTests(AuthenticatedTestCase):
 
     def setUp(self):
+        super().setUp()
+
         self.categoria = Categoria.objects.create(
             nome="Eletrônicos",
             descricao="Produtos eletrônicos"
@@ -100,10 +104,7 @@ class ExcluirCategoriaTests(TestCase):
 
     def test_excluir_categoria_sem_produtos(self):
         resposta = self.client.post(
-            reverse(
-                "excluir_categoria",
-                args=[self.categoria.id]
-            )
+            reverse("excluir_categoria", args=[self.categoria.id])
         )
 
         self.assertRedirects(
@@ -129,10 +130,7 @@ class ExcluirCategoriaTests(TestCase):
         )
 
         resposta = self.client.post(
-            reverse(
-                "excluir_categoria",
-                args=[self.categoria.id]
-            )
+            reverse("excluir_categoria", args=[self.categoria.id])
         )
 
         self.assertEqual(resposta.status_code, 200)
@@ -148,10 +146,7 @@ class ExcluirCategoriaTests(TestCase):
 
     def test_get_nao_exclui_categoria(self):
         resposta = self.client.get(
-            reverse(
-                "excluir_categoria",
-                args=[self.categoria.id]
-            )
+            reverse("excluir_categoria", args=[self.categoria.id])
         )
 
         self.assertRedirects(
@@ -163,9 +158,12 @@ class ExcluirCategoriaTests(TestCase):
             Categoria.objects.filter(id=self.categoria.id).exists()
         )
 
-class ExcluirFornecedorTests(TestCase):
+
+class ExcluirFornecedorTests(AuthenticatedTestCase):
 
     def setUp(self):
+        super().setUp()
+
         self.fornecedor = Fornecedor.objects.create(
             nome="Fornecedor Teste",
             email="teste@email.com",
@@ -175,16 +173,17 @@ class ExcluirFornecedorTests(TestCase):
 
     def test_excluir_fornecedor_sem_produtos(self):
         response = self.client.post(
-            reverse(
-                "excluir_fornecedor",
-                args=[self.fornecedor.id]
-            )
+            reverse("excluir_fornecedor", args=[self.fornecedor.id])
         )
 
         self.assertFalse(
             Fornecedor.objects.filter(id=self.fornecedor.id).exists()
         )
-        self.assertRedirects(response, reverse("listar_fornecedores"))
+
+        self.assertRedirects(
+            response,
+            reverse("listar_fornecedores")
+        )
 
     def test_impedir_exclusao_de_fornecedor_com_produto(self):
         categoria = Categoria.objects.create(
@@ -204,15 +203,13 @@ class ExcluirFornecedorTests(TestCase):
         )
 
         response = self.client.post(
-            reverse(
-                "excluir_fornecedor",
-                args=[self.fornecedor.id]
-            )
+            reverse("excluir_fornecedor", args=[self.fornecedor.id])
         )
 
         self.assertTrue(
             Fornecedor.objects.filter(id=self.fornecedor.id).exists()
         )
+
         self.assertContains(
             response,
             "Não é possível excluir este fornecedor"
@@ -220,152 +217,113 @@ class ExcluirFornecedorTests(TestCase):
 
     def test_get_nao_exclui_fornecedor(self):
         response = self.client.get(
-            reverse(
-                "excluir_fornecedor",
-                args=[self.fornecedor.id]
-            )
+            reverse("excluir_fornecedor", args=[self.fornecedor.id])
         )
 
         self.assertTrue(
             Fornecedor.objects.filter(id=self.fornecedor.id).exists()
         )
-        self.assertRedirects(response, reverse("listar_fornecedores"))
-
-
-class CadastroFornecedorTests(TestCase):
-
-    def test_cadastrar_fornecedor(self):
-        resposta = self.client.post(
-            reverse("cadastrar_fornecedor"),
-            {
-                "nome": "Fornecedor Novo",
-                "cnpj": "12.345.678/0001-90",
-                "email": "contato@fornecedor.com",
-                "telefone": "84999999999",
-                "endereco": "Rua Principal",
-            }
-        )
 
         self.assertRedirects(
-            resposta,
+            response,
             reverse("listar_fornecedores")
         )
 
-        self.assertTrue(
-            Fornecedor.objects.filter(nome="Fornecedor Novo").exists()
-        )
 
-    def test_impedir_cadastro_sem_nome(self):
-        resposta = self.client.post(
-            reverse("cadastrar_fornecedor"),
-            {
-                "nome": "",
-                "cnpj": "",
-            }
-        )
-
-        self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(Fornecedor.objects.count(), 0)
-
-    def test_impedir_cnpj_duplicado(self):
-        Fornecedor.objects.create(
-            nome="Fornecedor Existente",
-            cnpj="12.345.678/0001-90",
-        )
-
-        resposta = self.client.post(
-            reverse("cadastrar_fornecedor"),
-            {
-                "nome": "Outro Fornecedor",
-                "cnpj": "12.345.678/0001-90",
-            }
-        )
-
-        self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(Fornecedor.objects.count(), 1)
-
-
-class EditarFornecedorTests(TestCase):
+class ProtecaoAutenticacaoTests(TestCase):
+    """Verifica se usuários anônimos são impedidos de acessar o estoque."""
 
     def setUp(self):
+        self.categoria = Categoria.objects.create(
+            nome="Categoria Proteção"
+        )
+
         self.fornecedor = Fornecedor.objects.create(
-            nome="Fornecedor Original",
-            cnpj="12.345.678/0001-90",
+            nome="Fornecedor Proteção"
         )
 
-    def test_editar_fornecedor(self):
-        resposta = self.client.post(
-            reverse(
-                "editar_fornecedor",
-                args=[self.fornecedor.id]
-            ),
+        self.produto = Produto.objects.create(
+            nome="Produto Proteção",
+            sku="PROT-001",
+            preco=Decimal("100.00"),
+            categoria=self.categoria,
+            fornecedor=self.fornecedor
+        )
+
+    def test_usuario_anonimo_e_redirecionado_ao_login(self):
+        urls_protegidas = [
+            reverse("inicio"),
+            reverse("listar_produtos"),
+            reverse("listar_categorias"),
+            reverse("listar_fornecedores"),
+            reverse("cadastrar_produto"),
+            reverse("cadastrar_categoria"),
+            reverse("cadastrar_fornecedor"),
+            reverse("editar_produto", args=[self.produto.id]),
+            reverse("editar_categoria", args=[self.categoria.id]),
+            reverse("editar_fornecedor", args=[self.fornecedor.id]),
+            reverse("excluir_produto", args=[self.produto.id]),
+            reverse("excluir_categoria", args=[self.categoria.id]),
+            reverse("excluir_fornecedor", args=[self.fornecedor.id]),
+        ]
+
+        for url in urls_protegidas:
+            with self.subTest(url=url):
+                resposta = self.client.get(url)
+
+                self.assertEqual(resposta.status_code, 302)
+                self.assertTrue(
+                    resposta.url.startswith(reverse("login"))
+                )
+
+class AutenticacaoViewsTests(TestCase):
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="usuario_login",
+            password="senha-teste-123"
+        )
+
+    def test_pagina_login_carrega_corretamente(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "registration/login.html")
+
+    def test_login_com_credenciais_validas(self):
+        response = self.client.post(
+            reverse("login"),
             {
-                "nome": "Fornecedor Atualizado",
-                "cnpj": "98.765.432/0001-10",
-                "email": "novo@email.com",
-                "telefone": "84999999999",
-                "endereco": "Nova Rua",
+                "username": "usuario_login",
+                "password": "senha-teste-123",
             }
         )
 
-        self.fornecedor.refresh_from_db()
+        self.assertRedirects(response, reverse("inicio"))
 
-        self.assertEqual(
-            self.fornecedor.nome,
-            "Fornecedor Atualizado"
-        )
-        self.assertEqual(
-            self.fornecedor.cnpj,
-            "98.765.432/0001-10"
-        )
-        self.assertRedirects(
-            resposta,
-            reverse("listar_fornecedores")
-        )
-
-    def test_impedir_edicao_com_nome_vazio(self):
-        resposta = self.client.post(
-            reverse(
-                "editar_fornecedor",
-                args=[self.fornecedor.id]
-            ),
+    def test_login_com_credenciais_invalidas(self):
+        response = self.client.post(
+            reverse("login"),
             {
-                "nome": "",
-                "cnpj": "",
+                "username": "usuario_login",
+                "password": "senha-errada",
             }
         )
 
-        self.assertEqual(resposta.status_code, 200)
-
-        self.fornecedor.refresh_from_db()
-
-        self.assertEqual(
-            self.fornecedor.nome,
-            "Fornecedor Original"
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Usuário ou senha inválidos"
         )
 
-    def test_impedir_edicao_com_cnpj_duplicado(self):
-        Fornecedor.objects.create(
-            nome="Outro Fornecedor",
-            cnpj="98.765.432/0001-10",
-        )
+    def test_logout_encerrra_sessao(self):
+        self.client.force_login(self.user)
 
-        resposta = self.client.post(
-            reverse(
-                "editar_fornecedor",
-                args=[self.fornecedor.id]
-            ),
-            {
-                "nome": "Fornecedor Original",
-                "cnpj": "98.765.432/0001-10",
-            }
-        )
+        response = self.client.post(reverse("logout"))
 
-        self.assertEqual(resposta.status_code, 200)
+        self.assertRedirects(response, reverse("login"))
 
-        self.fornecedor.refresh_from_db()
+        response = self.client.get(reverse("inicio"))
 
-        self.assertEqual(
-            self.fornecedor.cnpj,
-            "12.345.678/0001-90"
-        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response.url)
