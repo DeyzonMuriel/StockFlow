@@ -548,3 +548,61 @@ class FornecedorViewsTests(AuthenticatedTestCase):
             ).count(),
             1
         )
+
+class ListagensDashboardTests(AuthenticatedTestCase):
+
+    def setUp(self):
+        super().setUp()
+
+        self.categoria = Categoria.objects.create(
+            nome="Informática"
+        )
+
+        self.fornecedor = Fornecedor.objects.create(
+            nome="Fornecedor Teste"
+        )
+
+        self.produto = Produto.objects.create(
+            nome="Notebook",
+            sku="NOTE-DASH-001",
+            preco=Decimal("2500.00"),
+            quantidade_estoque=2,
+            estoque_minimo=5,
+            categoria=self.categoria,
+            fornecedor=self.fornecedor
+        )
+
+    def test_dashboard_carrega_corretamente(self):
+        resposta = self.client.get(reverse("inicio"))
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTemplateUsed(resposta, "estoque/inicio.html")
+
+    def test_dashboard_apresenta_indicadores_corretos(self):
+        resposta = self.client.get(reverse("inicio"))
+
+        self.assertEqual(resposta.context["produtos_total"], 1)
+        self.assertEqual(resposta.context["categorias_total"], 1)
+        self.assertEqual(resposta.context["fornecedores_total"], 1)
+        self.assertEqual(resposta.context["estoque_baixo_total"], 1)
+
+    def test_listagem_produtos_carrega_corretamente(self):
+        resposta = self.client.get(reverse("listar_produtos"))
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTemplateUsed(resposta, "estoque/produtos.html")
+        self.assertContains(resposta, "Notebook")
+
+    def test_listagem_categorias_carrega_corretamente(self):
+        resposta = self.client.get(reverse("listar_categorias"))
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTemplateUsed(resposta, "estoque/categorias.html")
+        self.assertContains(resposta, "Informática")
+
+    def test_listagem_fornecedores_carrega_corretamente(self):
+        resposta = self.client.get(reverse("listar_fornecedores"))
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTemplateUsed(resposta, "estoque/fornecedores.html")
+        self.assertContains(resposta, "Fornecedor Teste")
