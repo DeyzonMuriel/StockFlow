@@ -452,3 +452,99 @@ class ProdutoViewsTests(AuthenticatedTestCase):
             resposta,
             reverse("listar_produtos")
         )
+
+class FornecedorViewsTests(AuthenticatedTestCase):
+
+    def setUp(self):
+        super().setUp()
+
+        self.fornecedor = Fornecedor.objects.create(
+            nome="Fornecedor Original",
+            cnpj="11222333000181",
+            email="original@email.com",
+            telefone="123456789",
+            endereco="Rua Original"
+        )
+
+        self.dados_fornecedor = {
+            "nome": "Novo Fornecedor",
+            "cnpj": "",
+            "email": "novo@email.com",
+            "telefone": "987654321",
+            "endereco": "Rua Nova"
+        }
+
+    def test_cadastrar_fornecedor_com_dados_validos(self):
+        resposta = self.client.post(
+            reverse("cadastrar_fornecedor"),
+            self.dados_fornecedor
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("listar_fornecedores")
+        )
+
+        self.assertTrue(
+            Fornecedor.objects.filter(
+                nome="Novo Fornecedor"
+            ).exists()
+        )
+
+    def test_abrir_pagina_edicao_fornecedor(self):
+        resposta = self.client.get(
+            reverse(
+                "editar_fornecedor",
+                args=[self.fornecedor.id]
+            )
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+    def test_editar_fornecedor(self):
+        dados = self.dados_fornecedor.copy()
+        dados["nome"] = "Fornecedor Atualizado"
+        dados["cnpj"] = self.fornecedor.cnpj
+
+        resposta = self.client.post(
+            reverse(
+                "editar_fornecedor",
+                args=[self.fornecedor.id]
+            ),
+            dados
+        )
+
+        self.fornecedor.refresh_from_db()
+
+        self.assertEqual(
+            self.fornecedor.nome,
+            "Fornecedor Atualizado"
+        )
+
+        self.assertEqual(
+            self.fornecedor.email,
+            "novo@email.com"
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("listar_fornecedores")
+        )
+
+    def test_impedir_cadastro_com_cnpj_duplicado(self):
+        dados = self.dados_fornecedor.copy()
+        dados["cnpj"] = self.fornecedor.cnpj
+
+        resposta = self.client.post(
+            reverse("cadastrar_fornecedor"),
+            dados
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        self.assertEqual(
+            Fornecedor.objects.filter(
+                cnpj=self.fornecedor.cnpj
+            ).count(),
+            1
+        )
