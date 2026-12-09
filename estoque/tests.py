@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 
 from .models import Categoria, Fornecedor, Produto
-
+from .forms_produtos import ProdutoForm
 
 class AuthenticatedTestCase(TestCase):
     """Classe base para testes que exigem usuário autenticado."""
@@ -327,3 +327,248 @@ class AutenticacaoViewsTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response.url)
+
+class ProdutoFormTests(TestCase):
+
+    def setUp(self):
+        self.categoria = Categoria.objects.create(
+            nome="Informática"
+        )
+
+        self.fornecedor = Fornecedor.objects.create(
+            nome="Fornecedor de Teste"
+        )
+
+        self.dados_validos = {
+            "nome": "Notebook",
+            "sku": "NOTE-001",
+            "descricao": "Notebook para testes",
+            "preco": "2500.00",
+            "quantidade_estoque": 10,
+            "estoque_minimo": 2,
+            "categoria": self.categoria.id,
+            "fornecedor": self.fornecedor.id,
+        }
+
+    def test_formulario_com_dados_validos(self):
+        form = ProdutoForm(data=self.dados_validos)
+
+        self.assertTrue(form.is_valid())
+
+    def test_impedir_preco_negativo(self):
+        dados = self.dados_validos.copy()
+        dados["preco"] = "-10.00"
+
+        form = ProdutoForm(data=dados)
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("preco", form.errors)
+
+    def test_permitir_preco_zero(self):
+        dados = self.dados_validos.copy()
+        dados["preco"] = "0.00"
+
+        form = ProdutoForm(data=dados)
+
+        self.assertTrue(form.is_valid())
+
+    def test_impedir_sku_duplicado(self):
+        Produto.objects.create(
+            nome="Produto Existente",
+            sku="NOTE-001",
+            preco=Decimal("100.00"),
+            categoria=self.categoria,
+            fornecedor=self.fornecedor,
+        )
+
+        form = ProdutoForm(data=self.dados_validos)
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("sku", form.errors)
+
+    def test_impedir_sku_duplicado_ignorando_maiusculas(self):
+        Produto.objects.create(
+            nome="Produto Existente",
+            sku="NOTE-001",
+            preco=Decimal("100.00"),
+            categoria=self.categoria,
+            fornecedor=self.fornecedor,
+        )
+
+        dados = self.dados_validos.copy()
+        dados["sku"] = "note-001"
+
+        form = ProdutoForm(data=dados)
+
+        self.assertFalse(form.is_valid())
+
+    def test_impedir_quantidade_negativa(self):
+        dados = self.dados_validos.copy()
+        dados["quantidade_estoque"] = -1
+
+        form = ProdutoForm(data=dados)
+
+        self.assertFalse(form.is_valid())
+
+    def test_impedir_estoque_minimo_negativo(self):
+        dados = self.dados_validos.copy()
+        dados["estoque_minimo"] = -1
+
+        form = ProdutoForm(data=dados)
+
+        self.assertFalse(form.is_valid())
+
+    def test_impedir_nome_vazio(self):
+        dados = self.dados_validos.copy()
+        dados["nome"] = ""
+
+        form = ProdutoForm(data=dados)
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("nome", form.errors)
+
+from .forms_fornecedores import FornecedorForm
+
+
+class FornecedorFormTests(TestCase):
+
+    def test_cadastro_com_cnpj_valido(self):
+        form = FornecedorForm(data={
+            "nome": "Fornecedor Teste",
+            "cnpj": "11222333000181",
+            "email": "teste@email.com",
+            "telefone": "84999999999",
+            "endereco": "Rua de Teste",
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_impedir_cnpj_com_quantidade_incorreta(self):
+        form = FornecedorForm(data={
+            "nome": "Fornecedor Teste",
+            "cnpj": "123456",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("cnpj", form.errors)
+
+    def test_impedir_cnpj_com_numeros_repetidos(self):
+        form = FornecedorForm(data={
+            "nome": "Fornecedor Teste",
+            "cnpj": "11111111111111",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("cnpj", form.errors)
+
+    def test_impedir_cnpj_com_digitos_verificadores_invalidos(self):
+        form = FornecedorForm(data={
+            "nome": "Fornecedor Teste",
+            "cnpj": "11222333000180",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("cnpj", form.errors)
+
+    def test_permitir_cadastro_sem_cnpj(self):
+        form = FornecedorForm(data={
+            "nome": "Fornecedor Sem CNPJ",
+            "cnpj": "",
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_impedir_nome_vazio(self):
+        form = FornecedorForm(data={
+            "nome": "",
+            "cnpj": "",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("nome", form.errors)
+
+    def test_impedir_cnpj_duplicado(self):
+        Fornecedor.objects.create(
+            nome="Fornecedor Existente",
+            cnpj="11222333000181",
+        )
+
+        form = FornecedorForm(data={
+            "nome": "Outro Fornecedor",
+            "cnpj": "11222333000181",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("cnpj", form.errors)
+
+class CategoriaCadastroTests(AuthenticatedTestCase):
+
+    def test_cadastrar_categoria_com_dados_validos(self):
+        resposta = self.client.post(
+            reverse("cadastrar_categoria"),
+            {
+                "nome": "Móveis",
+                "descricao": "Móveis para escritório",
+            }
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("listar_categorias")
+        )
+
+        self.assertTrue(
+            Categoria.objects.filter(nome="Móveis").exists()
+        )
+
+    def test_impedir_cadastro_com_nome_vazio(self):
+        resposta = self.client.post(
+            reverse("cadastrar_categoria"),
+            {
+                "nome": "",
+                "descricao": "Descrição",
+            }
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(
+            resposta,
+            "O nome da categoria é obrigatório."
+        )
+
+    def test_impedir_categoria_com_nome_duplicado(self):
+        Categoria.objects.create(nome="Eletrônicos")
+
+        resposta = self.client.post(
+            reverse("cadastrar_categoria"),
+            {
+                "nome": "Eletrônicos",
+                "descricao": "Outra descrição",
+            }
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(
+            resposta,
+            "Já existe uma categoria com esse nome."
+        )
+
+    def test_impedir_duplicidade_ignorando_maiusculas(self):
+        Categoria.objects.create(nome="Eletrônicos")
+
+        resposta = self.client.post(
+            reverse("cadastrar_categoria"),
+            {
+                "nome": "ELETRÔNICOS",
+                "descricao": "Outra descrição",
+            }
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        self.assertEqual(
+            Categoria.objects.filter(
+                nome__iexact="Eletrônicos"
+            ).count(),
+            1
+        )

@@ -1,75 +1,51 @@
-{% load static %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
+{% extends "estoque/base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}StockFlow | Editar Categoria{% endblock %}
 
-    <title>StockFlow | Editar Categoria</title>
+{% block page_heading %}Editar Categoria{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
-</head>
+{% block content %}
 
-<body>
+<section class="panel">
+    <h1>Editar Categoria</h1>
 
-    <header>
-        <h1>StockFlow</h1>
-        <p>Edição de categorias</p>
-    </header>
+    {% if erro %}
+        <p class="mensagem-erro">{{ erro }}</p>
+    {% endif %}
 
-    <nav class="menu">
-        <a href="/">Início</a>
-        <a href="/produtos/">Produtos</a>
-        <a href="/categorias/">Categorias</a>
-        <a href="/fornecedores/">Fornecedores</a>
-        <a href="/admin/">Administração</a>
-    </nav>
+    <form method="POST">
+        {% csrf_token %}
 
-    <main>
+        <label for="nome">Nome da categoria:</label>
 
-        <h2>Editar Categoria</h2>
+        <input
+            type="text"
+            id="nome"
+            name="nome"
+            maxlength="100"
+            value="{{ categoria.nome }}"
+            required
+        >
 
-        {% if erro %}
-            <p class="mensagem-erro">{{ erro }}</p>
-        {% endif %}
+        <label for="descricao">Descrição:</label>
 
-        <form method="post">
+        <textarea
+            id="descricao"
+            name="descricao"
+            rows="3"
+        >{{ categoria.descricao }}</textarea>
 
-            {% csrf_token %}
-
-            <label for="nome">Nome da categoria:</label>
-
-            <input
-                type="text"
-                id="nome"
-                name="nome"
-                maxlength="100"
-                value="{{ categoria.nome }}"
-                required
-            >
-
-            <label for="descricao">Descrição:</label>
-
-            <textarea
-                id="descricao"
-                name="descricao"
-            >{{ categoria.descricao }}</textarea>
-
+        <div id="buttons-forms">
             <button type="submit">
                 Salvar Alterações
             </button>
 
-        </form>
-
-        <p>
-            <a href="{% url 'listar_categorias' %}" class="botao">
+            <a href="{% url 'listar_categorias' %}" class="botao-forms">
                 Voltar para categorias
             </a>
-        </p>
+        </div>
+    </form>
+</section>
 
-    </main>
-
-</body>
-</html>
+{% endblock %}

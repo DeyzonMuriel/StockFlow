@@ -1,40 +1,45 @@
+{% load static %}
 
-{% extends "estoque/base.html" %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-{% block title %}StockFlow | Categorias{% endblock %}
+    <title>StockFlow | Categorias</title>
 
-{% block page_heading %}Categorias{% endblock %}
+    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
+</head>
 
-{% block content %}
+<body>
 
-<section class="panel">
+    <header>
+        <h1>StockFlow</h1>
+        <p>Gerenciamento de categorias</p>
+    </header>
 
-    <h1>Lista de Categorias</h1>
+    <nav class="menu">
+        <a href="{% url 'inicio' %}">Início</a>
+        <a href="{% url 'listar_produtos' %}">Produtos</a>
+        <a href="{% url 'listar_categorias' %}">Categorias</a>
+        <a href="{% url 'listar_fornecedores' %}">Fornecedores</a>
+        <a href="/admin/">Administração</a>
+    </nav>
 
-    <a href="{% url 'cadastrar_categoria' %}" class="botao">
-        + Cadastrar categoria
-    </a>
+    <main>
+        <h2>Lista de Categorias</h2>
+        <a href="{% url 'cadastrar_categoria' %}" class="botao">
+            + Cadastrar categoria
+        </a>
+        {% if erro_exclusao %}
+            <p class="mensagem-erro">
+                {{ erro_exclusao }}
+            </p>
+        {% endif %}
 
-    {% if erro_exclusao %}
-        <p class="mensagem-erro">
-            {{ erro_exclusao }}
-        </p>
-    {% endif %}
-
-    {% if categorias %}
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nome</th>
-                    <th>Descrição</th>
-                    <th>Data de Criação</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for categoria in categorias %}
+        {% if categorias %}
+            <table>
+                <thead>
                     <tr>
                         <td>{{ categoria.id }}</td>
                         <td>{{ categoria.nome }}</td>

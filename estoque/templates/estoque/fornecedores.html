@@ -8,7 +8,6 @@
 {% block content %}
 
 <section class="panel">
-
     <h1>Lista de Fornecedores</h1>
 
     {% if erro_exclusao %}
@@ -42,7 +41,6 @@
                         <td>{{ fornecedor.cnpj|default:"Não informado" }}</td>
                         <td>{{ fornecedor.email|default:"Não informado" }}</td>
                         <td>{{ fornecedor.telefone|default:"Não informado" }}</td>
-
                         <td>
                             <a
                                 href="{% url 'editar_fornecedor' fornecedor.id %}"
@@ -54,22 +52,27 @@
                             <form
                                 method="POST"
                                 action="{% url 'excluir_fornecedor' fornecedor.id %}"
-                                style="display: inline;"
-                                onsubmit="return confirm('Tem certeza que deseja excluir este fornecedor?')"
+                                style="display: inline-flex; flex-direction: row;"
                             >
                                 {% csrf_token %}
-                                <button type="submit">Excluir</button>
+
+                                <button
+                                    type="submit"
+                                    class="botao"
+                                    style="margin: 0;"
+                                    onclick="return confirm('Tem certeza que deseja excluir este fornecedor?')"
+                                >
+                                    Excluir
+                                </button>
                             </form>
                         </td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
-
     {% else %}
         <p>Nenhum fornecedor cadastrado.</p>
     {% endif %}
-
 </section>
 
 {% endblock %}
