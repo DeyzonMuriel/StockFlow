@@ -159,6 +159,27 @@ class ExcluirCategoriaTests(AuthenticatedTestCase):
         )
 
 
+class ListarCategoriasTests(AuthenticatedTestCase):
+
+    def test_listar_categorias_com_itens(self):
+        Categoria.objects.create(
+            nome="Eletrônicos",
+            descricao="Produtos eletrônicos"
+        )
+
+        resposta = self.client.get(reverse("listar_categorias"))
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Eletrônicos")
+        self.assertContains(resposta, "Produtos eletrônicos")
+
+    def test_listar_categorias_vazio(self):
+        resposta = self.client.get(reverse("listar_categorias"))
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Nenhuma categoria cadastrada.")
+
+
 class ExcluirFornecedorTests(AuthenticatedTestCase):
 
     def setUp(self):
