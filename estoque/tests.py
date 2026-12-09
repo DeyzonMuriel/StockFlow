@@ -327,3 +327,128 @@ class AutenticacaoViewsTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response.url)
+
+class ProdutoViewsTests(AuthenticatedTestCase):
+
+    def setUp(self):
+        super().setUp()
+
+        self.categoria = Categoria.objects.create(
+            nome="Informática"
+        )
+
+        self.fornecedor = Fornecedor.objects.create(
+            nome="Fornecedor Teste"
+        )
+
+        self.dados_produto = {
+            "nome": "Notebook",
+            "sku": "NOTE-001",
+            "descricao": "Notebook para testes",
+            "preco": "2500.00",
+            "quantidade_estoque": 10,
+            "estoque_minimo": 2,
+            "categoria": self.categoria.id,
+            "fornecedor": self.fornecedor.id,
+        }
+
+    def test_cadastrar_produto_com_dados_validos(self):
+        resposta = self.client.post(
+            reverse("cadastrar_produto"),
+            self.dados_produto
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("listar_produtos")
+        )
+
+        self.assertTrue(
+            Produto.objects.filter(sku="NOTE-001").exists()
+        )
+
+    def test_abrir_pagina_edicao_produto(self):
+        produto = Produto.objects.create(
+            nome="Mouse",
+            sku="MOUSE-001",
+            preco=Decimal("50.00"),
+            categoria=self.categoria,
+            fornecedor=self.fornecedor,
+        )
+
+        resposta = self.client.get(
+            reverse("editar_produto", args=[produto.id])
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+    def test_editar_produto(self):
+        produto = Produto.objects.create(
+            nome="Mouse",
+            sku="MOUSE-001",
+            preco=Decimal("50.00"),
+            categoria=self.categoria,
+            fornecedor=self.fornecedor,
+        )
+
+        dados = self.dados_produto.copy()
+        dados["sku"] = "MOUSE-002"
+
+        resposta = self.client.post(
+            reverse("editar_produto", args=[produto.id]),
+            dados
+        )
+
+        produto.refresh_from_db()
+
+        self.assertEqual(produto.nome, "Notebook")
+        self.assertEqual(produto.sku, "MOUSE-002")
+
+        self.assertRedirects(
+            resposta,
+            reverse("listar_produtos")
+        )
+
+    def test_excluir_produto(self):
+        produto = Produto.objects.create(
+            nome="Mouse",
+            sku="MOUSE-001",
+            preco=Decimal("50.00"),
+            categoria=self.categoria,
+            fornecedor=self.fornecedor,
+        )
+
+        resposta = self.client.post(
+            reverse("excluir_produto", args=[produto.id])
+        )
+
+        self.assertFalse(
+            Produto.objects.filter(id=produto.id).exists()
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("listar_produtos")
+        )
+
+    def test_get_nao_exclui_produto(self):
+        produto = Produto.objects.create(
+            nome="Mouse",
+            sku="MOUSE-001",
+            preco=Decimal("50.00"),
+            categoria=self.categoria,
+            fornecedor=self.fornecedor,
+        )
+
+        resposta = self.client.get(
+            reverse("excluir_produto", args=[produto.id])
+        )
+
+        self.assertTrue(
+            Produto.objects.filter(id=produto.id).exists()
+        )
+
+        self.assertRedirects(
+            resposta,
+            reverse("listar_produtos")
+        )
