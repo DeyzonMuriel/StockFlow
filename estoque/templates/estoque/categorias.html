@@ -1,94 +1,80 @@
-{% load static %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "estoque/base.html" %}
 
-    <title>StockFlow | Categorias</title>
+{% block title %}StockFlow | Categorias{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'estoque/style.css' %}">
-</head>
+{% block page_heading %}Categorias{% endblock %}
 
-<body>
+{% block content %}
 
-    <header>
-        <h1>StockFlow</h1>
-        <p>Gerenciamento de categorias</p>
-    </header>
+<section class="panel">
 
-    <nav class="menu">
-        <a href="/">Início</a>
-        <a href="/produtos/">Produtos</a>
-        <a href="/categorias/">Categorias</a>
-        <a href="/fornecedores/">Fornecedores</a>
-        <a href="/admin/">Administração</a>
-    </nav>
+    <h1>Lista de Categorias</h1>
 
-    <main>
-        <h2>Lista de Categorias</h2>
-        <a href="{% url 'cadastrar_categoria' %}" class="botao">
-            + Cadastrar categoria
-        </a>
-        {% if erro_exclusao %}
-            <p class="mensagem-erro">
-                {{ erro_exclusao }}
-            </p>
-        {% endif %}
+    <a href="{% url 'cadastrar_categoria' %}" class="botao">
+        + Cadastrar categoria
+    </a>
 
-        {% if categorias %}
-            <table>
-                <thead>
+    {% if erro_exclusao %}
+        <p class="mensagem-erro">
+            {{ erro_exclusao }}
+        </p>
+    {% endif %}
+
+    {% if categorias %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Descrição</th>
+                    <th>Data de Criação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for categoria in categorias %}
                     <tr>
-                        <th>ID</th>
-                        <th>Nome</th>
-                        <th>Descrição</th>
-                        <th>Data de Criação</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
+                        <td>{{ categoria.id }}</td>
+                        <td>{{ categoria.nome }}</td>
+                        <td>{{ categoria.descricao|default:"Sem descrição" }}</td>
+                        <td>{{ categoria.criado_em|date:"d/m/Y H:i" }}</td>
 
-                <tbody>
-                    {% for categoria in categorias %}
-                        <tr>
-                            <td>{{ categoria.id }}</td>
-                            <td>{{ categoria.nome }}</td>
-                            <td>{{ categoria.descricao|default:"Sem descrição" }}</td>
-                            <td>{{ categoria.criado_em|date:"d/m/Y H:i" }}</td>
-                            <td>
-                                <a
-                                    href="{% url 'editar_categoria' categoria.id %}"
+                        <td>
+                            <a
+                                href="{% url 'editar_categoria' categoria.id %}"
+                                class="botao"
+                            >
+                                Editar
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{% url 'excluir_categoria' categoria.id %}"
+                                style="display: inline-flex; flex-direction: row;"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
                                     class="botao"
+                                    style="margin: 0;"
+                                    onclick="return confirm('Tem certeza que deseja excluir esta categoria?')"
                                 >
-                                    Editar
-                                </a>
+                                    Excluir
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-                                <form
-                                    method="post"
-                                    action="{% url 'excluir_categoria' categoria.id %}"
-                                    style="display: inline-flex; flex-direction: row;"
-                                >
-                                    {% csrf_token %}
+    {% else %}
+        <p>Nenhuma categoria cadastrada.</p>
+    {% endif %}
 
-                                    <button
-                                        type="submit"
-                                        class="botao"
-                                        style="margin: 0;"
-                                        onclick="return confirm('Tem certeza que deseja excluir esta categoria?')"
-                                    >
-                                        Excluir
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>Nenhuma categoria cadastrada.</p>
-        {% endif %}
-    </main>
+</section>
 
-</body>
-</html>
+{% endblock %}
