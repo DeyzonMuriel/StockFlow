@@ -158,7 +158,7 @@ class ExcluirCategoriaTests(AuthenticatedTestCase):
             Categoria.objects.filter(id=self.categoria.id).exists()
         )
 
-
+    
 class ListarCategoriasTests(AuthenticatedTestCase):
 
     def test_listar_categorias_com_itens(self):
